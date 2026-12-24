@@ -206,3 +206,66 @@ jobs:
           path: test-logs/
           if-no-files-found: warn
           retention-days: 30
+
+  # 美術素材規格檢查。刻意與 headless-tests 分開成獨立 job，理由：
+  #   1. 兩者互不依賴，分開後美術檢查失敗不會讓測試結果不明；
+  #   2. 美術目前有 6 個 FAIL（畫布比例、留白），若設成必要檢查，
+  #      main 會一直紅，真正該看的 headless-tests 訊號會被蓋掉；
+  #   3. 用 continue-on-error，job 會跑並留下結論，但不標紅 PR。
+  #      想讓它變硬性關卡時，把 continue-on-error 拿掉即可，其餘不用改。
+  art-asset-check:
+    name: art-asset-check (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow and numpy
+        # numpy 不是硬需求：沒有它時檢查器會退回純 PIL 路徑。但那條路徑會把
+        # 圖縮到 320px 再算留白，對貼邊的邊界案例（例如 1.2% vs 2.0% 門檻）
+        # 可能給出不同判定。CI 裝 numpy 讓雲端與本機結果一致。
+        run: python -m pip install --quiet --disable-pip-version-check pillow numpy
+
+      - name: Run art asset checker
+        run: |
+          set +e
+          python tools/check_art_asset.py game/assets/art --json > "$RUNNER_TEMP/art-check.json"
+          rc=$?
+          python - "$RUNNER_TEMP/art-check.json" <<'PY' >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          import json, sys
+          from collections import Counter
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          counts = Counter(item["verdict"] for item in data)
+          print("### Art asset check (advisory)")
+          print()
+          print("| 結果 | 數量 |")
+          print("| --- | --- |")
+          for key in ("PASS", "WARN", "FAIL"):
+              print(f"| {key} | {counts.get(key, 0)} |")
+          print()
+          fails = [i for i in data if i["verdict"] == "FAIL"]
+          if fails:
+              print("**FAIL 明細**")
+              print()
+              print("| 檔案 | 未通過項 |")
+              print("| --- | --- |")
+              for item in fails:
+                  names = ", ".join(c["name"] for c in item["checks"] if c["level"] == "FAIL")
+                  print(f"| `{item['path']}` | {names} |")
+          else:
+              print("**全部通過**")
+          PY
+          echo "checker exit=$rc"
+          if [ "$rc" -eq 2 ]; then
+            echo "::error::check_art_asset.py 用法錯誤或找不到圖檔"
+            exit 1
+          fi
+          exit 0

@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import argparse
+import sys
 from collections import deque
 from pathlib import Path
 
@@ -10,6 +12,10 @@ from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMP = ROOT / "temp"
+
+## 連通塊面積門檻（像素）。低於此值視為去背雜點丟棄；等於或高於此值一律保留。
+## 水墨的白色墨濺與飛白碎片常落在數千像素級，門檻設太高會把它們當雜點清掉。
+MIN_COMPONENT_PX = 500
 
 
 def color_dist(a: tuple[int, ...], b: tuple[int, ...]) -> float:
@@ -26,15 +32,16 @@ def median_border(rgb: Image.Image) -> tuple[int, int, int]:
     return samples[len(samples) // 2]
 
 
-def keep_largest(im: Image.Image) -> Image.Image:
+def find_components(im: Image.Image, alpha_min: int = 16) -> list[list[tuple[int, int]]]:
+    """4 連通掃描，回傳每個連通塊的像素座標清單（面積由 len() 得出）。"""
     alpha = im.getchannel("A")
     w, h = im.size
     pix = alpha.load()
     seen = [[False] * w for _ in range(h)]
-    best: list[tuple[int, int]] = []
+    comps: list[list[tuple[int, int]]] = []
     for y in range(h):
         for x in range(w):
-            if seen[y][x] or pix[x, y] < 16:
+            if seen[y][x] or pix[x, y] < alpha_min:
                 continue
             q: deque[tuple[int, int]] = deque([(x, y)])
             seen[y][x] = True
@@ -42,23 +49,85 @@ def keep_largest(im: Image.Image) -> Image.Image:
             while q:
                 cx, cy = q.popleft()
                 for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
-                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and pix[nx, ny] >= 16:
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and pix[nx, ny] >= alpha_min:
                         seen[ny][nx] = True
                         q.append((nx, ny))
                         comp.append((nx, ny))
-            if len(comp) > len(best):
-                best = comp
-    keep = set(best)
+            comps.append(comp)
+    return comps
+
+
+def bbox_of(comp: list[tuple[int, int]]) -> tuple[int, int, int, int]:
+    xs = [p[0] for p in comp]
+    ys = [p[1] for p in comp]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def keep_largest(
+    im: Image.Image,
+    min_px: int = MIN_COMPONENT_PX,
+    label: str = "",
+    verbose: bool = True,
+) -> Image.Image:
+    """丟棄面積 < min_px 的連通塊，保留其餘全部。
+
+    舊版只保留最大的一塊，會把角色兩側的白色墨濺（數千像素級）一起清掉，
+    而且不印任何訊息——是靜默資料丟失。現在改為面積門檻，並把保留／丟棄
+    的數量、面積、占比與每個被丟棄塊的 bbox 全部印出來，讓失敗可見。
+
+    參數：
+        im       : RGBA 影像（讀 alpha 通道判斷前景）
+        min_px   : 面積門檻，< 此值丟棄
+        label    : 輸出時標示用的名稱（例如檔名）
+        verbose  : 是否印統計
+    """
+    comps = find_components(im)
+    if not comps:
+        if verbose:
+            print(f"  [keep] {label}: 沒有前景，原樣回傳")
+        return im
+
+    total_fg = sum(len(c) for c in comps)
+    kept = [c for c in comps if len(c) >= min_px]
+    dropped = [c for c in comps if len(c) < min_px]
+
+    keep_px = set()
+    for comp in kept:
+        keep_px.update(comp)
+
     out = im.copy()
     op = out.load()
+    w, h = im.size
     for y in range(h):
         for x in range(w):
-            if (x, y) not in keep:
+            if (x, y) not in keep_px:
                 op[x, y] = (0, 0, 0, 0)
+
+    if verbose:
+        drop_px = sum(len(c) for c in dropped)
+        pct_all = (drop_px / total_fg * 100.0) if total_fg else 0.0
+        print(f"  [keep] {label or '<image>'}: 連通塊 {len(comps)} 個，"
+              f"保留 {len(kept)} 塊（{total_fg - drop_px} px）、"
+              f"丟棄 {len(dropped)} 塊（{drop_px} px，佔前景 {pct_all:.2f}%）")
+        if dropped:
+            dropped_sorted = sorted(dropped, key=len, reverse=True)
+            for i, comp in enumerate(dropped_sorted, 1):
+                x0, y0, x1, y1 = bbox_of(comp)
+                pct = (len(comp) / total_fg * 100.0) if total_fg else 0.0
+                print(f"         丟棄 #{i}: area={len(comp)} px ({pct:.3f}%) "
+                      f"bbox=({x0},{y0})-({x1},{y1}) size={x1 - x0 + 1}x{y1 - y0 + 1}")
+        else:
+            print("         沒有丟棄任何連通塊")
+
     return out
 
 
-def matte(path: Path, threshold: float = 36.0) -> Image.Image:
+def matte(
+    path: Path,
+    threshold: float = 36.0,
+    min_component_px: int = MIN_COMPONENT_PX,
+    verbose: bool = True,
+) -> Image.Image:
     rgb = Image.open(path).convert("RGB")
     w, h = rgb.size
     bg = median_border(rgb)
@@ -97,7 +166,7 @@ def matte(path: Path, threshold: float = 36.0) -> Image.Image:
         a = 255 - m
         out.append((0, 0, 0, 0) if a <= 8 else (r, g, b, a))
     rgba.putdata(out)
-    rgba = keep_largest(rgba)
+    rgba = keep_largest(rgba, min_px=min_component_px, label=path.name, verbose=verbose)
     rgba = bleed_fringe(rgba, bg)
     bbox = rgba.getchannel("A").getbbox()
     if bbox is None:
@@ -184,8 +253,47 @@ def fill_transparent_rgb(im: Image.Image) -> Image.Image:
 
 
 def main() -> int:
-    idle = matte(TEMP / "Swordmaster.jpeg")
-    atk = matte(TEMP / "qingyan_attack_forward.jpg")
+    ap = argparse.ArgumentParser(
+        description="去背青煙立繪：保守紙底色鍵 + 邊緣補色。")
+    ap.add_argument("--input", "-i", type=Path, default=None,
+                    help="單一來源圖；省略時處理預設的兩張青煙來源圖")
+    ap.add_argument("--output", "-o", type=Path, default=None,
+                    help="輸出路徑（僅搭配 --input 使用）")
+    ap.add_argument("--threshold", type=float, default=36.0,
+                    help="紙底色鍵容差，預設 36")
+    ap.add_argument("--min-component", type=int, default=MIN_COMPONENT_PX,
+                    help=f"連通塊面積門檻，低於此值丟棄，預設 {MIN_COMPONENT_PX}")
+    ap.add_argument("--quiet", "-q", action="store_true",
+                    help="不印連通塊統計")
+    args = ap.parse_args()
+
+    verbose = not args.quiet
+
+    if args.input is not None:
+        if not args.input.exists():
+            print(f"[X] 找不到輸入檔：{args.input}", file=sys.stderr)
+            return 2
+        out_path = args.output or (TEMP / (args.input.stem + "_cutout.png"))
+        result = matte(args.input, threshold=args.threshold,
+                       min_component_px=args.min_component, verbose=verbose)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        result.save(out_path)
+        print(f"wrote {out_path} {result.size}")
+        return 0
+
+    idle_src = TEMP / "Swordmaster.jpeg"
+    atk_src = TEMP / "qingyan_attack_forward.jpg"
+    missing = [str(p) for p in (idle_src, atk_src) if not p.exists()]
+    if missing:
+        print("[X] 預設來源圖不存在，請改用 --input 指定單一檔案：", file=sys.stderr)
+        for m in missing:
+            print(f"    {m}", file=sys.stderr)
+        return 2
+
+    idle = matte(idle_src, threshold=args.threshold,
+                 min_component_px=args.min_component, verbose=verbose)
+    atk = matte(atk_src, threshold=args.threshold,
+                min_component_px=args.min_component, verbose=verbose)
     idle.save(TEMP / "qingyan_idle_cutout.png")
     atk.save(TEMP / "qingyan_attack_cutout.png")
     print("idle", idle.size, "atk", atk.size)
