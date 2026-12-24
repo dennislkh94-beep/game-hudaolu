@@ -515,7 +515,7 @@ func set_intent_text(text: String) -> void:
 	intent_label.visible = t != "" and combatant != null and combatant.is_alive()
 	if t != "":
 		intent_label.tooltip_text = t
-		InkUI.apply_label_font(intent_label, 9, false, InkUI.KARMA)
+		InkUI.apply_label_font(intent_label, InkUI.FS_MICRO, false, InkUI.KARMA)
 
 
 func refresh() -> void:
@@ -547,7 +547,7 @@ func refresh() -> void:
 				combatant.dao_path if combatant.dao_path != "" else ("敵" if not combatant.is_ally() else ""),
 			]
 		var name_len: int = icon_label.text.length()
-		InkUI.apply_label_font(icon_label, 11 if name_len <= 5 else 10, false, InkUI.INK)
+		InkUI.apply_label_font(icon_label, InkUI.FS_MICRO, false, InkUI.INK)
 		icon_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
 	_refresh_hp_bar()
@@ -707,7 +707,7 @@ func _add_status_chip(txt: String, col: Color, tip: String) -> void:
 	chip.text = txt
 	chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	chip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(chip, 9, false, Color("F5F0EA"))
+	InkUI.apply_label_font(chip, InkUI.FS_MICRO, false, Color("F5F0EA"))
 	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wrap.add_child(chip)
 	status_row.add_child(wrap)
@@ -732,7 +732,7 @@ func _refresh_hp_bar() -> void:
 	hp_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hp_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hp_value.text = "%d" % combatant.hp
-	InkUI.apply_label_font(hp_value, 10, false, InkUI.HP_TEXT)
+	InkUI.apply_label_font(hp_value, InkUI.FS_MICRO, false, InkUI.HP_TEXT)
 	hp_value.add_theme_color_override("font_outline_color", Color(0.12, 0.14, 0.12, 0.9))
 	hp_value.add_theme_constant_override("outline_size", 2)
 	_clear_hp_ticks()
@@ -1050,7 +1050,7 @@ func show_float_text(lines: Array, emphasize: bool = false) -> void:
 		var lab := Label.new()
 		lab.text = str(entry.get("text", ""))
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if ally_side else HORIZONTAL_ALIGNMENT_RIGHT
-		InkUI.apply_label_font(lab, 16 if emphasize else 13, false, entry.get("color", InkUI.FLOAT_DMG) as Color)
+		InkUI.apply_label_font(lab, InkUI.FS_SUBHEAD if emphasize else InkUI.FS_BODY, false, entry.get("color", InkUI.FLOAT_DMG) as Color)
 		lab.add_theme_color_override("font_outline_color", InkUI.FLOAT_OUTLINE)
 		lab.add_theme_constant_override("outline_size", 4)
 		var lw: float = maxf(48.0, size.x * 0.55)

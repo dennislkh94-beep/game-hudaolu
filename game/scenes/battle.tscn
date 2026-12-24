@@ -48,7 +48,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 1
 theme_override_colors/font_color = Color(0.29, 0.37, 0.38, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "第一關．廢徑遭遇"
 vertical_alignment = 1
 
@@ -100,7 +100,7 @@ custom_minimum_size = Vector2(232, 0)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.17, 0.18, 0.2, 1)
-theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 fit_content = false
 scroll_active = true
@@ -123,7 +123,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="CommandVBox" type="VBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox"]
-custom_minimum_size = Vector2(248, 0)
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
@@ -144,31 +144,31 @@ theme_override_constants/separation = 6
 alignment = 0
 
 [node name="MoveButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
-custom_minimum_size = Vector2(52, 30)
+custom_minimum_size = Vector2(68, 30)
 layout_mode = 2
 size_flags_vertical = 4
 text = "移動"
 
 [node name="SkipButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
-custom_minimum_size = Vector2(52, 30)
+custom_minimum_size = Vector2(68, 30)
 layout_mode = 2
 size_flags_vertical = 4
 text = "調息"
 
 [node name="SacrificeButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
-custom_minimum_size = Vector2(56, 30)
+custom_minimum_size = Vector2(76, 30)
 layout_mode = 2
 size_flags_vertical = 4
 text = "獻祭"
 
 [node name="CancelSkillButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
-custom_minimum_size = Vector2(52, 30)
+custom_minimum_size = Vector2(68, 30)
 layout_mode = 2
 text = "取消"
 
 [node name="UseSkillButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
 visible = false
-custom_minimum_size = Vector2(52, 30)
+custom_minimum_size = Vector2(68, 30)
 layout_mode = 2
 disabled = true
 text = "使用"
@@ -179,7 +179,7 @@ custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 size_flags_vertical = 0
 theme_override_colors/font_color = Color(0.43, 0.45, 0.44, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 14
 text = ""
 clip_text = true
 vertical_alignment = 1
@@ -190,7 +190,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.29, 0.37, 0.38, 1)
-theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 fit_content = false
 scroll_active = true
@@ -207,7 +207,7 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.43, 0.45, 0.44, 1)
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 14
 text = "物品"
 vertical_alignment = 1
 
@@ -221,7 +221,7 @@ theme_override_constants/v_separation = 4
 columns = 5
 
 [node name="InspectPanel" type="PanelContainer" parent="Margin/VBox/Bottom"]
-custom_minimum_size = Vector2(248, 0)
+custom_minimum_size = Vector2(272, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
@@ -242,7 +242,7 @@ theme_override_constants/separation = 4
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.24, 0.2, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 16
 text = "點選敵方查看"
 vertical_alignment = 1
 
@@ -251,7 +251,7 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.17, 0.18, 0.2, 1)
-theme_override_font_sizes/normal_font_size = 11
+theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true
 fit_content = false
 scroll_active = true

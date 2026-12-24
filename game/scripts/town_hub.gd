@@ -133,25 +133,25 @@ func _build_chrome() -> void:
 
 	var title := Label.new()
 	title.text = "寄居小鎮"
-	InkUI.apply_label_font(title, 26, true, InkUI.INK)
+	InkUI.apply_label_font(title, InkUI.FS_TITLE, true, InkUI.INK)
 	header.add_child(title)
 
 	_meta = Label.new()
 	_meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(_meta, 14, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(_meta, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	header.add_child(_meta)
 
 	if OS.is_debug_build():
 		var dbg := Button.new()
 		dbg.text = "試玩捷徑"
 		dbg.tooltip_text = "跳過出征負傷：解鎖改命圖鑑，備妥靈石／道種／奪基材料。僅編輯器 debug。"
-		InkUI.apply_label_font(dbg, 12, false, InkUI.MUTED)
+		InkUI.apply_label_font(dbg, InkUI.FS_BODY, false, InkUI.MUTED)
 		dbg.pressed.connect(_on_debug_altar_slice_pressed)
 		header.add_child(dbg)
 
 	var blurb := Label.new()
 	blurb.text = "先安頓傷魔 → 再上祭道壇奪基／改命 → 編隊啟程。此處不是逛商店。"
-	InkUI.apply_label_font(blurb, 12, false, InkUI.MUTED)
+	InkUI.apply_label_font(blurb, InkUI.FS_BODY, false, InkUI.MUTED)
 	vbox.add_child(blurb)
 
 	var landmarks := HBoxContainer.new()
@@ -213,13 +213,13 @@ func _build_chrome() -> void:
 	cv.add_child(top)
 	_title = Label.new()
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(_title, 18, true, InkUI.INK)
+	InkUI.apply_label_font(_title, InkUI.FS_SUBHEAD, true, InkUI.INK)
 	top.add_child(_title)
 	_lore_btn = Button.new()
 	_lore_btn.text = "殘頁"
 	_lore_btn.visible = false
 	_lore_btn.tooltip_text = "查看過往護道錄殘頁"
-	InkUI.apply_button_font(_lore_btn, 13)
+	InkUI.apply_button_font(_lore_btn, InkUI.FS_BODY)
 	_lore_btn.add_theme_stylebox_override(
 		"normal", InkUI.button_style(InkUI.DUOJI.lightened(0.45), InkUI.DUOJI)
 	)
@@ -227,7 +227,7 @@ func _build_chrome() -> void:
 	top.add_child(_lore_btn)
 	var close_btn := Button.new()
 	close_btn.text = "關閉"
-	InkUI.apply_button_font(close_btn, 13)
+	InkUI.apply_button_font(close_btn, InkUI.FS_BODY)
 	close_btn.add_theme_stylebox_override("normal", InkUI.button_style(InkUI.UTILITY_BTN, InkUI.UTILITY_BORDER))
 	close_btn.pressed.connect(_close_panel)
 	top.add_child(close_btn)
@@ -237,7 +237,7 @@ func _build_chrome() -> void:
 	_body.fit_content = true
 	_body.scroll_active = false
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_richtext_font(_body, 12, InkUI.SECONDARY)
+	InkUI.apply_richtext_font(_body, InkUI.FS_BODY, InkUI.SECONDARY)
 	cv.add_child(_body)
 
 	var split := HBoxContainer.new()
@@ -346,7 +346,7 @@ func _build_chrome() -> void:
 	_recruit_stock_bar.add_child(stock_m)
 	_recruit_stock_lbl = Label.new()
 	_recruit_stock_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(_recruit_stock_lbl, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(_recruit_stock_lbl, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	stock_m.add_child(_recruit_stock_lbl)
 
 	_actions = HBoxContainer.new()
@@ -382,11 +382,11 @@ func _build_ledger_panel() -> void:
 	m.add_child(v)
 	_altar_side_title = Label.new()
 	_altar_side_title.text = "護道錄"
-	InkUI.apply_label_font(_altar_side_title, 14, true, InkUI.DUOJI)
+	InkUI.apply_label_font(_altar_side_title, InkUI.FS_BODY, true, InkUI.DUOJI)
 	v.add_child(_altar_side_title)
 	_ledger_count_lbl = Label.new()
 	_ledger_count_lbl.text = "已錄 0／%d" % LEDGER_CAPACITY
-	InkUI.apply_label_font(_ledger_count_lbl, 10, false, InkUI.MUTED)
+	InkUI.apply_label_font(_ledger_count_lbl, InkUI.FS_MICRO, false, InkUI.MUTED)
 	v.add_child(_ledger_count_lbl)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -402,7 +402,7 @@ func _build_ledger_panel() -> void:
 	_ledger_empty = Label.new()
 	_ledger_empty.text = "卷上空白。\n尚無道基入錄。"
 	_ledger_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_ledger_empty, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(_ledger_empty, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	_ledger_list.add_child(_ledger_empty)
 	_altar_side_footer = VBoxContainer.new()
 	_altar_side_footer.add_theme_constant_override("separation", 6)
@@ -440,7 +440,7 @@ func _refresh_ledger_panel(highlight_base: String = "") -> void:
 		return
 	if _altar_side_title != null:
 		_altar_side_title.text = "護道錄"
-		InkUI.apply_label_font(_altar_side_title, 14, true, InkUI.DUOJI)
+		InkUI.apply_label_font(_altar_side_title, InkUI.FS_BODY, true, InkUI.DUOJI)
 	_clear_altar_side_footer()
 	_clear_ledger_list()
 	_ledger_list.columns = 2
@@ -458,14 +458,14 @@ func _refresh_ledger_panel(highlight_base: String = "") -> void:
 		_ledger_empty = Label.new()
 		_ledger_empty.text = "卷上空白。\n尚無道基入錄。"
 		_ledger_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(_ledger_empty, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(_ledger_empty, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		_ledger_list.add_child(_ledger_empty)
 		return
 	if bases.is_empty():
 		## 僅有延遲墨寫中的那一枚
 		_ledger_empty = Label.new()
 		_ledger_empty.text = "墨未乾……"
-		InkUI.apply_label_font(_ledger_empty, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(_ledger_empty, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		_ledger_list.add_child(_ledger_empty)
 		return
 	for name_b in bases:
@@ -486,7 +486,7 @@ func _refresh_gaiming_base_side() -> void:
 	_ensure_gaiming_pick_base()
 	if _altar_side_title != null:
 		_altar_side_title.text = "選用道基"
-		InkUI.apply_label_font(_altar_side_title, 14, true, InkUI.XINMO)
+		InkUI.apply_label_font(_altar_side_title, InkUI.FS_BODY, true, InkUI.XINMO)
 	if _ledger_count_lbl != null:
 		_ledger_count_lbl.text = (
 			"點選後按確認。現用「%s」" % _gaiming_pick_base
@@ -520,7 +520,7 @@ func _refresh_gaiming_base_side() -> void:
 		any = true
 		var path_lbl := Label.new()
 		path_lbl.text = str(path)
-		InkUI.apply_label_font(path_lbl, 11, true, InkUI.SECONDARY)
+		InkUI.apply_label_font(path_lbl, InkUI.FS_CAPTION, true, InkUI.SECONDARY)
 		_ledger_list.add_child(path_lbl)
 		for base_v in bases:
 			var base := str(base_v)
@@ -530,7 +530,7 @@ func _refresh_gaiming_base_side() -> void:
 			btn.disabled = not table_ok
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			InkUI.apply_button_font(btn, 12, InkUI.INK if table_ok else InkUI.MUTED)
+			InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.INK if table_ok else InkUI.MUTED)
 			var selected := table_ok and base == _gaiming_pick_base
 			if table_ok:
 				_style_hover_button(
@@ -555,7 +555,7 @@ func _refresh_gaiming_base_side() -> void:
 		var empty := Label.new()
 		empty.text = "卷上無基，無可選。"
 		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(empty, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(empty, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		_ledger_list.add_child(empty)
 
 	var confirm := Button.new()
@@ -566,7 +566,7 @@ func _refresh_gaiming_base_side() -> void:
 	)
 	confirm.disabled = _gaiming_pick_base == ""
 	confirm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_button_font(confirm, 13)
+	InkUI.apply_button_font(confirm, InkUI.FS_BODY)
 	if not confirm.disabled:
 		confirm.add_theme_stylebox_override(
 			"normal", InkUI.button_style(InkUI.XINMO.lightened(0.35), InkUI.XINMO)
@@ -588,7 +588,7 @@ func _make_ledger_chip(name_b: String, is_new: bool) -> Button:
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chip.custom_minimum_size = Vector2(0, 30)
 	chip.clip_text = true
-	InkUI.apply_button_font(chip, 12, InkUI.INK)
+	InkUI.apply_button_font(chip, InkUI.FS_BODY, InkUI.INK)
 	chip.add_theme_stylebox_override(
 		"normal",
 		InkUI.button_style(
@@ -630,13 +630,13 @@ func _make_materials_reserve(title: String, lines: PackedStringArray) -> PanelCo
 	m.add_child(v)
 	var t := Label.new()
 	t.text = title
-	InkUI.apply_label_font(t, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(t, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	v.add_child(t)
 	for line in lines:
 		var lbl := Label.new()
 		lbl.text = str(line)
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(lbl, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(lbl, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		v.add_child(lbl)
 	return panel
 
@@ -669,7 +669,7 @@ func _build_lore_overlay() -> void:
 	v.add_theme_constant_override("separation", 10)
 	margin.add_child(v)
 	_lore_title = Label.new()
-	InkUI.apply_label_font(_lore_title, 18, true, InkUI.DUOJI)
+	InkUI.apply_label_font(_lore_title, InkUI.FS_SUBHEAD, true, InkUI.DUOJI)
 	v.add_child(_lore_title)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -685,7 +685,7 @@ func _build_lore_overlay() -> void:
 	_lore_body.scroll_active = false
 	_lore_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lore_body.custom_minimum_size = Vector2(460, 0)
-	InkUI.apply_richtext_font(_lore_body, 13, InkUI.INK)
+	InkUI.apply_richtext_font(_lore_body, InkUI.FS_BODY, InkUI.INK)
 	inner.add_child(_lore_body)
 	_lore_extra = VBoxContainer.new()
 	_lore_extra.add_theme_constant_override("separation", 6)
@@ -696,7 +696,7 @@ func _build_lore_overlay() -> void:
 	var ok := Button.new()
 	ok.text = "合上"
 	ok.custom_minimum_size = Vector2(120, 36)
-	InkUI.apply_button_font(ok, 14)
+	InkUI.apply_button_font(ok, InkUI.FS_BODY)
 	ok.add_theme_stylebox_override(
 		"normal", InkUI.button_style(InkUI.DUOJI.lightened(0.35), InkUI.DUOJI)
 	)
@@ -777,7 +777,7 @@ func _on_lore_archive_pressed() -> void:
 		var btn := Button.new()
 		btn.text = str(frag.get("title", "殘頁"))
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		InkUI.apply_button_font(btn, 12)
+		InkUI.apply_button_font(btn, InkUI.FS_BODY)
 		btn.add_theme_stylebox_override(
 			"normal", InkUI.button_style(InkUI.BG, InkUI.DUOJI)
 		)
@@ -873,7 +873,7 @@ func _open_dao_origin_popup(base: String) -> void:
 	al.text = "奪自 · %s" % src_line
 	al.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	al.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(al, 12, false, InkUI.DUOJI)
+	InkUI.apply_label_font(al, InkUI.FS_BODY, false, InkUI.DUOJI)
 	art.add_child(al)
 	_lore_extra.add_child(art)
 
@@ -918,7 +918,7 @@ func _build_echo_overlay() -> void:
 	_echo_label = Label.new()
 	_echo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_echo_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_echo_label, 14, true, InkUI.DUOJI)
+	InkUI.apply_label_font(_echo_label, InkUI.FS_BODY, true, InkUI.DUOJI)
 	m.add_child(_echo_label)
 
 
@@ -956,7 +956,7 @@ func _build_return_dialog() -> void:
 
 	var title := Label.new()
 	title.text = "回城摘要"
-	InkUI.apply_label_font(title, 18, true, InkUI.INK)
+	InkUI.apply_label_font(title, InkUI.FS_SUBHEAD, true, InkUI.INK)
 	v.add_child(title)
 
 	var scroll := ScrollContainer.new()
@@ -969,7 +969,7 @@ func _build_return_dialog() -> void:
 	_return_body.scroll_active = false
 	_return_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_return_body.custom_minimum_size = Vector2(420, 0)
-	InkUI.apply_richtext_font(_return_body, 13, InkUI.INK)
+	InkUI.apply_richtext_font(_return_body, InkUI.FS_BODY, InkUI.INK)
 	scroll.add_child(_return_body)
 
 	var row := HBoxContainer.new()
@@ -978,7 +978,7 @@ func _build_return_dialog() -> void:
 	var ok := Button.new()
 	ok.text = "已知悉"
 	ok.custom_minimum_size = Vector2(120, 36)
-	InkUI.apply_button_font(ok, 14)
+	InkUI.apply_button_font(ok, InkUI.FS_BODY)
 	ok.add_theme_stylebox_override(
 		"normal",
 		InkUI.button_style(InkUI.DUOJI.lightened(0.35), InkUI.DUOJI)
@@ -1020,7 +1020,7 @@ func _build_confirm_dialog() -> void:
 	margin.add_child(v)
 
 	_confirm_title = Label.new()
-	InkUI.apply_label_font(_confirm_title, 18, true, InkUI.INK)
+	InkUI.apply_label_font(_confirm_title, InkUI.FS_SUBHEAD, true, InkUI.INK)
 	v.add_child(_confirm_title)
 
 	_confirm_scroll = ScrollContainer.new()
@@ -1045,7 +1045,7 @@ func _build_confirm_dialog() -> void:
 	var cancel := Button.new()
 	cancel.text = "取消"
 	cancel.custom_minimum_size = Vector2(100, 36)
-	InkUI.apply_button_font(cancel, 14)
+	InkUI.apply_button_font(cancel, InkUI.FS_BODY)
 	cancel.add_theme_stylebox_override("normal", InkUI.button_style(InkUI.UTILITY_BTN, InkUI.UTILITY_BORDER))
 	cancel.pressed.connect(_on_confirm_cancel)
 	row.add_child(cancel)
@@ -1053,7 +1053,7 @@ func _build_confirm_dialog() -> void:
 	_confirm_ok_btn = Button.new()
 	_confirm_ok_btn.text = "確認"
 	_confirm_ok_btn.custom_minimum_size = Vector2(120, 36)
-	InkUI.apply_button_font(_confirm_ok_btn, 14, InkUI.SACRIFICE_BTN_TEXT)
+	InkUI.apply_button_font(_confirm_ok_btn, InkUI.FS_BODY, InkUI.SACRIFICE_BTN_TEXT)
 	_confirm_ok_btn.add_theme_stylebox_override(
 		"normal",
 		InkUI.button_style(InkUI.SACRIFICE_BTN, InkUI.SACRIFICE_BTN_BORDER)
@@ -1078,7 +1078,7 @@ func _confirm_add_bbcode(bbcode: String) -> void:
 	rtl.scroll_active = false
 	rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rtl.custom_minimum_size = Vector2(660, 0)
-	InkUI.apply_richtext_font(rtl, 12, InkUI.INK)
+	InkUI.apply_richtext_font(rtl, InkUI.FS_BODY, InkUI.INK)
 	rtl.text = bbcode
 	_confirm_content.add_child(rtl)
 
@@ -1090,24 +1090,24 @@ func _build_duoji_affix_preview(cat: Dictionary, source_name: String, already_un
 		head.text = "道基預覽 · %s（圖鑑已有，確認僅產道種）" % base
 	else:
 		head.text = "待錄道基 · %s（確認後入圖鑑）" % base
-	InkUI.apply_label_font(head, 14, true, InkUI.DUOJI)
+	InkUI.apply_label_font(head, InkUI.FS_BODY, true, InkUI.DUOJI)
 	_confirm_content.add_child(head)
 
 	var src := Label.new()
 	src.text = "來源角色：%s" % source_name
-	InkUI.apply_label_font(src, 11, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(src, InkUI.FS_CAPTION, false, InkUI.SECONDARY)
 	_confirm_content.add_child(src)
 
 	if not bool(cat.get("table_ready", false)):
 		var muted := Label.new()
 		muted.text = "異化表未開放（確認後僅圖鑑登錄）。"
-		InkUI.apply_label_font(muted, 12, false, InkUI.MUTED)
+		InkUI.apply_label_font(muted, InkUI.FS_BODY, false, InkUI.MUTED)
 		_confirm_content.add_child(muted)
 		return
 
 	var neg_title := Label.new()
 	neg_title.text = "必帶詞條"
-	InkUI.apply_label_font(neg_title, 12, true, InkUI.SACRIFICE)
+	InkUI.apply_label_font(neg_title, InkUI.FS_BODY, true, InkUI.SACRIFICE)
 	_confirm_content.add_child(neg_title)
 
 	var neg_row := HBoxContainer.new()
@@ -1123,7 +1123,7 @@ func _build_duoji_affix_preview(cat: Dictionary, source_name: String, already_un
 
 	var pos_title := Label.new()
 	pos_title.text = "各技能類可解鎖（懸停看細節）"
-	InkUI.apply_label_font(pos_title, 12, true, InkUI.DUOJI)
+	InkUI.apply_label_font(pos_title, InkUI.FS_BODY, true, InkUI.DUOJI)
 	_confirm_content.add_child(pos_title)
 
 	var cols := HBoxContainer.new()
@@ -1141,7 +1141,7 @@ func _build_duoji_affix_preview(cat: Dictionary, source_name: String, already_un
 		var col_head := Label.new()
 		col_head.text = GameSession.tag_short_of(tk)
 		col_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		InkUI.apply_label_font(col_head, 12, true, InkUI.SECONDARY)
+		InkUI.apply_label_font(col_head, InkUI.FS_BODY, true, InkUI.SECONDARY)
 		col.add_child(col_head)
 
 		var pool: Array = by_tag.get(tk, []) as Array
@@ -1155,12 +1155,12 @@ func _build_duoji_affix_preview(cat: Dictionary, source_name: String, already_un
 func _build_depart_board() -> void:
 	_depart_hint = Label.new()
 	_depart_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_depart_hint, 11, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(_depart_hint, InkUI.FS_CAPTION, false, InkUI.SECONDARY)
 	_depart_board.add_child(_depart_hint)
 	var wipe_warn := Label.new()
 	wipe_warn.text = "警示：若隊伍全滅，出征者永久失踪、移出名冊。"
 	wipe_warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(wipe_warn, 11, false, InkUI.SACRIFICE)
+	InkUI.apply_label_font(wipe_warn, InkUI.FS_CAPTION, false, InkUI.SACRIFICE)
 	_depart_board.add_child(wipe_warn)
 
 	var foot := HBoxContainer.new()
@@ -1176,7 +1176,7 @@ func _build_depart_board() -> void:
 	foot.add_child(form_col)
 	var form_title := Label.new()
 	form_title.text = "站位（後｜前）"
-	InkUI.apply_label_font(form_title, 13, true, InkUI.INK)
+	InkUI.apply_label_font(form_title, InkUI.FS_BODY, true, InkUI.INK)
 	form_col.add_child(form_title)
 	_formation_grid = GridContainer.new()
 	_formation_grid.columns = 2
@@ -1190,7 +1190,7 @@ func _build_depart_board() -> void:
 			cell.clip_text = true
 			cell.set_meta("col", col)
 			cell.set_meta("row", row)
-			InkUI.apply_button_font(cell, 11)
+			InkUI.apply_button_font(cell, InkUI.FS_CAPTION)
 			_style_hover_button(cell, InkUI.ALLY_CELL, InkUI.ALLY_BORDER)
 			var c := col
 			var r := row
@@ -1212,7 +1212,7 @@ func _build_depart_board() -> void:
 	foot.add_child(items_col)
 	var items_title := Label.new()
 	items_title.text = "攜帶物品"
-	InkUI.apply_label_font(items_title, 13, true, InkUI.INK)
+	InkUI.apply_label_font(items_title, InkUI.FS_BODY, true, InkUI.INK)
 	items_col.add_child(items_title)
 	var items_panel := PanelContainer.new()
 	items_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1228,7 +1228,7 @@ func _build_depart_board() -> void:
 	var items_lbl := Label.new()
 	items_lbl.text = "暫無物品可帶。"
 	items_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(items_lbl, 12, false, InkUI.MUTED)
+	InkUI.apply_label_font(items_lbl, InkUI.FS_BODY, false, InkUI.MUTED)
 	items_margin.add_child(items_lbl)
 
 	## 右下：確認啟程
@@ -1244,7 +1244,7 @@ func _build_depart_board() -> void:
 	_depart_confirm_btn.text = "確認啟程"
 	_depart_confirm_btn.custom_minimum_size = Vector2(0, 48)
 	_depart_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_button_font(_depart_confirm_btn, 15, InkUI.INK)
+	InkUI.apply_button_font(_depart_confirm_btn, InkUI.FS_SUBHEAD, InkUI.INK)
 	_style_hover_button(
 		_depart_confirm_btn, InkUI.DUOJI.lightened(0.28), InkUI.DUOJI
 	)
@@ -1253,7 +1253,7 @@ func _build_depart_board() -> void:
 	var tip := Label.new()
 	tip.text = "左鍵選取／再點反選\n右鍵移出隊伍"
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(tip, 10, false, InkUI.MUTED)
+	InkUI.apply_label_font(tip, InkUI.FS_MICRO, false, InkUI.MUTED)
 	confirm_col.add_child(tip)
 
 
@@ -1265,7 +1265,7 @@ func _make_landmark_band(title: String, specs: Array, stretch: float) -> VBoxCon
 	band.add_theme_constant_override("separation", 6)
 	var band_lbl := Label.new()
 	band_lbl.text = title
-	InkUI.apply_label_font(band_lbl, 11, true, InkUI.LANDMARK_BAND_LABEL)
+	InkUI.apply_label_font(band_lbl, InkUI.FS_CAPTION, true, InkUI.LANDMARK_BAND_LABEL)
 	band.add_child(band_lbl)
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1331,13 +1331,13 @@ func _make_landmark(spec: Dictionary) -> PanelContainer:
 	var name_l := Label.new()
 	name_l.text = label
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var title_size := 22 if band == "altar" else (18 if band == "depart" else 16)
+	var title_size := InkUI.FS_HEADING if band == "altar" else InkUI.FS_SUBHEAD
 	InkUI.apply_label_font(name_l, title_size, true, InkUI.INK if band != "altar" else InkUI.DUOJI)
 	head.add_child(name_l)
 	var badge := Label.new()
 	badge.visible = false
 	badge.text = "!"
-	InkUI.apply_label_font(badge, 12, true, InkUI.LANDMARK_AFTERMATH_BADGE)
+	InkUI.apply_label_font(badge, InkUI.FS_BODY, true, InkUI.LANDMARK_AFTERMATH_BADGE)
 	head.add_child(badge)
 	if key == "clinic":
 		_clinic_badge = badge
@@ -1350,13 +1350,13 @@ func _make_landmark(spec: Dictionary) -> PanelContainer:
 	hint_l.text = hint
 	hint_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint_l.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(hint_l, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(hint_l, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	inner.add_child(hint_l)
 
 	var btn := Button.new()
 	btn.text = "進入" if band != "altar" else "上祭壇"
 	btn.size_flags_vertical = Control.SIZE_SHRINK_END
-	InkUI.apply_button_font(btn, 13 if band != "altar" else 15)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY)
 	if band == "altar":
 		btn.add_theme_stylebox_override(
 			"normal",
@@ -1421,7 +1421,7 @@ func _play_duoji_ink_fade(result: Dictionary, material_name: String) -> void:
 	if _duoji_beat_view._portrait_bark != null:
 		_duoji_beat_view._portrait_bark.text = "墨色漫過眉眼。姓名先糊，接著是人。"
 	if _duoji_beat_view._portrait_title != null:
-		InkUI.apply_label_font(_duoji_beat_view._portrait_title, 16, true, InkUI.DUOJI.darkened(0.2))
+		InkUI.apply_label_font(_duoji_beat_view._portrait_title, InkUI.FS_SUBHEAD, true, InkUI.DUOJI.darkened(0.2))
 
 	var portrait := _duoji_beat_view.portrait
 	var tw := create_tween()
@@ -1581,7 +1581,7 @@ func _add_action(text: String, cb: Callable, style: String = "neutral") -> void:
 		_:
 			bg = InkUI.UTILITY_BTN
 			bd = InkUI.UTILITY_BORDER
-	InkUI.apply_button_font(btn, 13, fg)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY, fg)
 	btn.add_theme_stylebox_override("normal", InkUI.button_style(bg, bd))
 	btn.pressed.connect(cb)
 	_actions.add_child(btn)
@@ -1653,7 +1653,7 @@ func _set_detail_message(text: String) -> void:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(lbl, 12, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(lbl, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	_detail_content.add_child(lbl)
 
 
@@ -1670,7 +1670,7 @@ func _fill_roster_list(entries: Array) -> void:
 	if entries.is_empty():
 		var empty := Label.new()
 		empty.text = "（空）"
-		InkUI.apply_label_font(empty, 13, false, InkUI.MUTED)
+		InkUI.apply_label_font(empty, InkUI.FS_BODY, false, InkUI.MUTED)
 		_list.add_child(empty)
 		return
 	for e in entries:
@@ -1685,13 +1685,13 @@ func _fill_roster_with_memorial() -> void:
 	if living.is_empty() and GameSession.memorial.is_empty():
 		var empty := Label.new()
 		empty.text = "（空）"
-		InkUI.apply_label_font(empty, 13, false, InkUI.MUTED)
+		InkUI.apply_label_font(empty, InkUI.FS_BODY, false, InkUI.MUTED)
 		_list.add_child(empty)
 		return
 	if not living.is_empty():
 		var live_h := Label.new()
 		live_h.text = "〔在冊〕"
-		InkUI.apply_label_font(live_h, 11, true, InkUI.SECONDARY)
+		InkUI.apply_label_font(live_h, InkUI.FS_CAPTION, true, InkUI.SECONDARY)
 		_list.add_child(live_h)
 		for e in living:
 			if e is Dictionary:
@@ -1699,7 +1699,7 @@ func _fill_roster_with_memorial() -> void:
 	if not GameSession.memorial.is_empty():
 		var mem_h := Label.new()
 		mem_h.text = "〔空位〕"
-		InkUI.apply_label_font(mem_h, 11, true, InkUI.MUTED)
+		InkUI.apply_label_font(mem_h, InkUI.FS_CAPTION, true, InkUI.MUTED)
 		_list.add_child(mem_h)
 		for m in GameSession.memorial:
 			if m is Dictionary:
@@ -1729,7 +1729,7 @@ func _roster_row(e: Dictionary) -> Button:
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn.custom_minimum_size = Vector2(0, 44)
-	InkUI.apply_button_font(btn, 11)
+	InkUI.apply_button_font(btn, InkUI.FS_CAPTION)
 	var bg := InkUI.BG
 	var bd := InkUI.STROKE
 	if GameSession.is_anchor_entry(e):
@@ -1758,7 +1758,7 @@ func _memorial_row(e: Dictionary) -> Button:
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	btn.custom_minimum_size = Vector2(0, 44)
-	InkUI.apply_button_font(btn, 11, InkUI.MUTED)
+	InkUI.apply_button_font(btn, InkUI.FS_CAPTION, InkUI.MUTED)
 	btn.add_theme_stylebox_override(
 		"normal",
 		InkUI.button_style(InkUI.BG.darkened(0.04), InkUI.MUTED)
@@ -1796,14 +1796,14 @@ func _show_memorial_detail(id: String) -> void:
 		return
 	var name_lbl := Label.new()
 	name_lbl.text = str(e.get("display_name", id))
-	InkUI.apply_label_font(name_lbl, 18, true, InkUI.MUTED)
+	InkUI.apply_label_font(name_lbl, InkUI.FS_SUBHEAD, true, InkUI.MUTED)
 	_detail_content.add_child(name_lbl)
 	var fate_l := Label.new()
 	fate_l.text = "結局：%s%s" % [
 		GameSession.fate_label(str(e.get("fate", ""))),
 		" · 契" if bool(e.get("is_anchor", false)) else "",
 	]
-	InkUI.apply_label_font(fate_l, 13, true, InkUI.DUOJI)
+	InkUI.apply_label_font(fate_l, InkUI.FS_BODY, true, InkUI.DUOJI)
 	_detail_content.add_child(fate_l)
 	var head := Label.new()
 	head.text = "%s · 天生「%s」 · 出征 %d · 交戰 %d" % [
@@ -1813,23 +1813,23 @@ func _show_memorial_detail(id: String) -> void:
 		int(e.get("battles", 0)),
 	]
 	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(head, 12, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(head, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	_detail_content.add_child(head)
 	var origin := str(e.get("origin_line", ""))
 	if origin != "":
 		var ol := Label.new()
 		ol.text = origin
 		ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(ol, 12, false, InkUI.INK)
+		InkUI.apply_label_font(ol, InkUI.FS_BODY, false, InkUI.INK)
 		_detail_content.add_child(ol)
 	var echo := Label.new()
 	echo.text = str(e.get("echo", ""))
 	echo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(echo, 12, false, InkUI.MUTED)
+	InkUI.apply_label_font(echo, InkUI.FS_BODY, false, InkUI.MUTED)
 	_detail_content.add_child(echo)
 	var note := Label.new()
 	note.text = "空位不可編隊、不可療傷——只留帳本。"
-	InkUI.apply_label_font(note, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(note, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	_detail_content.add_child(note)
 
 
@@ -1926,7 +1926,7 @@ func _build_gaiming_skill_compare(diff: Dictionary) -> void:
 		int(bf.get("heart_demon", 0)),
 	]
 	left_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(left_line, 12, false, InkUI.INK)
+	InkUI.apply_label_font(left_line, InkUI.FS_BODY, false, InkUI.INK)
 	left_body.add_child(left_line)
 
 	var right := _make_section_shell(
@@ -1950,7 +1950,7 @@ func _build_gaiming_skill_compare(diff: Dictionary) -> void:
 			"、".join(pos_names) if not pos_names.is_empty() else "無",
 		]
 	right_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(right_line, 12, false, InkUI.INK)
+	InkUI.apply_label_font(right_line, InkUI.FS_BODY, false, InkUI.INK)
 	right_body.add_child(right_line)
 
 	if neg_name != "":
@@ -1980,7 +1980,7 @@ func _build_gaiming_skill_compare(diff: Dictionary) -> void:
 			str(diff.get("dao_base", _gaiming_pick_base)),
 		]
 	cost.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(cost, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(cost, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	_confirm_content.add_child(cost)
 	if not already:
 		_confirm_content.add_child(_make_gaiming_confirm_seed_block())
@@ -2003,20 +2003,20 @@ func _show_confirm(
 	match ok_style:
 		"danger":
 			## 保留分支但不給奪基用（奪基必須 duoji 色，禁止與獻祭同色）
-			InkUI.apply_button_font(_confirm_ok_btn, 14, InkUI.SACRIFICE_BTN_TEXT)
+			InkUI.apply_button_font(_confirm_ok_btn, InkUI.FS_BODY, InkUI.SACRIFICE_BTN_TEXT)
 			_confirm_ok_btn.add_theme_stylebox_override(
 				"normal",
 				InkUI.button_style(InkUI.SACRIFICE_BTN, InkUI.SACRIFICE_BTN_BORDER)
 			)
 		"gaiming":
-			InkUI.apply_button_font(_confirm_ok_btn, 14, InkUI.INK)
+			InkUI.apply_button_font(_confirm_ok_btn, InkUI.FS_BODY, InkUI.INK)
 			_confirm_ok_btn.add_theme_stylebox_override(
 				"normal",
 				InkUI.button_style(InkUI.XINMO.lightened(0.35), InkUI.XINMO)
 			)
 		_:
 			## duoji 與預設：奪基色（禁止走 danger／獻祭紅）
-			InkUI.apply_button_font(_confirm_ok_btn, 14, InkUI.INK)
+			InkUI.apply_button_font(_confirm_ok_btn, InkUI.FS_BODY, InkUI.INK)
 			_confirm_ok_btn.add_theme_stylebox_override(
 				"normal",
 				InkUI.button_style(InkUI.DUOJI.lightened(0.22), InkUI.DUOJI)
@@ -2247,7 +2247,7 @@ func _show_roster_detail(e: Dictionary) -> void:
 
 	var name_lbl := Label.new()
 	name_lbl.text = str(e.get("display_name", ""))
-	InkUI.apply_label_font(name_lbl, 18, true, InkUI.INK)
+	InkUI.apply_label_font(name_lbl, InkUI.FS_SUBHEAD, true, InkUI.INK)
 	info.add_child(name_lbl)
 
 	var alts: Dictionary = e.get("skill_alterations", {}) as Dictionary
@@ -2269,14 +2269,14 @@ func _show_roster_detail(e: Dictionary) -> void:
 		var ol := Label.new()
 		ol.text = origin_line
 		ol.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(ol, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(ol, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		info.add_child(ol)
 	var trip := Label.new()
 	trip.text = "出征 %d · 交戰 %d" % [
 		int(e.get("expeditions", 0)),
 		int(e.get("battles", 0)),
 	]
-	InkUI.apply_label_font(trip, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(trip, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	info.add_child(trip)
 
 	## 血／心魔放左欄：寬度＝文案欄，右緣對齊立繪左側（加 separation 空隙）
@@ -2307,7 +2307,7 @@ func _show_roster_detail(e: Dictionary) -> void:
 	if summaries.is_empty():
 		var empty_sk := Label.new()
 		empty_sk.text = "（無技能資料）"
-		InkUI.apply_label_font(empty_sk, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(empty_sk, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		skill_body.add_child(empty_sk)
 	else:
 		for s in summaries:
@@ -2337,7 +2337,7 @@ func _make_detail_section(title: String, lines: Array) -> PanelContainer:
 		var lbl := Label.new()
 		lbl.text = t
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(lbl, 12, false, InkUI.INK)
+		InkUI.apply_label_font(lbl, InkUI.FS_BODY, false, InkUI.INK)
 		body.add_child(lbl)
 	return shell
 
@@ -2360,7 +2360,7 @@ func _make_section_shell(title: String) -> PanelContainer:
 	m.add_child(v)
 	var h := Label.new()
 	h.text = title
-	InkUI.apply_label_font(h, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(h, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	v.add_child(h)
 	var body := VBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
@@ -2400,14 +2400,14 @@ func _make_roster_skill_card(entry: Dictionary, summary: Dictionary, alts: Dicti
 		head.text = "%s．%s" % [sname, str(alt.get("dao_base", ""))]
 	else:
 		head.text = sname
-	InkUI.apply_label_font(head, 12, true, InkUI.XINMO if altered else InkUI.INK)
+	InkUI.apply_label_font(head, InkUI.FS_BODY, true, InkUI.XINMO if altered else InkUI.INK)
 	v.add_child(head)
 
 	if sk != null and str(sk.description).strip_edges() != "":
 		var flavor := Label.new()
 		flavor.text = str(sk.description)
 		flavor.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		InkUI.apply_label_font(flavor, 11, false, InkUI.SECONDARY)
+		InkUI.apply_label_font(flavor, InkUI.FS_CAPTION, false, InkUI.SECONDARY)
 		v.add_child(flavor)
 
 	var meta := Label.new()
@@ -2416,7 +2416,7 @@ func _make_roster_skill_card(entry: Dictionary, summary: Dictionary, alts: Dicti
 	else:
 		meta.text = "[%s]" % tag_label if tag_label != "" else ""
 	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(meta, 10, false, InkUI.MUTED)
+	InkUI.apply_label_font(meta, InkUI.FS_MICRO, false, InkUI.MUTED)
 	v.add_child(meta)
 
 	## 資訊不多：常開詳情，無收合
@@ -2437,14 +2437,14 @@ func _make_roster_skill_card(entry: Dictionary, summary: Dictionary, alts: Dicti
 		)
 	else:
 		full.text = "（無）"
-	InkUI.apply_richtext_font(full, 11, InkUI.SECONDARY)
+	InkUI.apply_richtext_font(full, InkUI.FS_CAPTION, InkUI.SECONDARY)
 	v.add_child(full)
 	if altered:
 		var src_n := str(alt.get("source_name", ""))
 		if src_n != "":
 			var legacy := Label.new()
 			legacy.text = "刻自·%s" % src_n
-			InkUI.apply_label_font(legacy, 11, true, InkUI.DUOJI)
+			InkUI.apply_label_font(legacy, InkUI.FS_CAPTION, true, InkUI.DUOJI)
 			v.add_child(legacy)
 		var neg := str(alt.get("negative", ""))
 		var pos := str(alt.get("positive", ""))
@@ -2505,7 +2505,7 @@ func _refresh_depart_board() -> void:
 		if occ == "":
 			btn.text = "%s%d\n（空）" % [col_label, row + 1]
 			_style_hover_button(btn, InkUI.EMPTY_CELL, InkUI.EMPTY_BORDER)
-			InkUI.apply_button_font(btn, 11, InkUI.MUTED)
+			InkUI.apply_button_font(btn, InkUI.FS_CAPTION, InkUI.MUTED)
 		else:
 			var e2 := GameSession.find_roster(occ)
 			var nm := str(e2.get("display_name", occ))
@@ -2514,7 +2514,7 @@ func _refresh_depart_board() -> void:
 			var bg := InkUI.DUOJI.lightened(0.4) if occ == _depart_focus_id else InkUI.ALLY_CELL
 			var bd := InkUI.DUOJI if occ == _depart_focus_id else InkUI.ALLY_BORDER
 			_style_hover_button(btn, bg, bd)
-			InkUI.apply_button_font(btn, 11, InkUI.INK)
+			InkUI.apply_button_font(btn, InkUI.FS_CAPTION, InkUI.INK)
 
 
 func _on_heal_pressed() -> void:
@@ -2537,7 +2537,7 @@ func _fill_recruit_panel() -> void:
 		dead.text = "已無新人到訪"
 		dead.disabled = true
 		dead.tooltip_text = "須待下次探索歸來，棧口才會再動。"
-		InkUI.apply_button_font(dead, 13, InkUI.MUTED)
+		InkUI.apply_button_font(dead, InkUI.FS_BODY, InkUI.MUTED)
 		dead.add_theme_stylebox_override(
 			"disabled",
 			InkUI.button_style(InkUI.UTILITY_DISABLED, InkUI.UTILITY_DISABLED_BORDER)
@@ -2565,7 +2565,7 @@ func _fill_recruit_panel() -> void:
 			]
 			btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			btn.custom_minimum_size = Vector2(0, 44)
-			InkUI.apply_button_font(btn, 11)
+			InkUI.apply_button_font(btn, InkUI.FS_CAPTION)
 			_style_hover_button(btn, InkUI.BG, InkUI.STROKE)
 			btn.pressed.connect(func() -> void:
 				_recruit_pick_index = idx
@@ -2677,7 +2677,7 @@ func _make_altar_tab(label: String, mode: String, accent: Color, enabled: bool, 
 	btn.custom_minimum_size = Vector2(0, 40)
 	btn.disabled = not enabled
 	btn.tooltip_text = tip if tip != "" else label
-	InkUI.apply_button_font(btn, 15, InkUI.INK if enabled else InkUI.MUTED)
+	InkUI.apply_button_font(btn, InkUI.FS_SUBHEAD, InkUI.INK if enabled else InkUI.MUTED)
 	var active := _altar_mode == mode and enabled
 	var bg := accent.lightened(0.35 if active else 0.55)
 	if not enabled:
@@ -2720,12 +2720,12 @@ func _fill_altar_gate() -> void:
 	var can_gaiming := GameSession.has_gaiming_ready()
 	var head := Label.new()
 	head.text = "逆命"
-	InkUI.apply_label_font(head, 16, true, InkUI.DUOJI)
+	InkUI.apply_label_font(head, InkUI.FS_SUBHEAD, true, InkUI.DUOJI)
 	_altar_gate.add_child(head)
 	var blurb := Label.new()
 	blurb.text = "擇一落筆。右欄《護道錄》獨立開卷——與改命無關。"
 	blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(blurb, 12, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(blurb, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	_altar_gate.add_child(blurb)
 
 	var duoji_card := _make_altar_gate_card(
@@ -2777,17 +2777,17 @@ func _make_altar_gate_card(
 	m.add_child(v)
 	var t := Label.new()
 	t.text = title
-	InkUI.apply_label_font(t, 20, true, accent if enabled else InkUI.MUTED)
+	InkUI.apply_label_font(t, InkUI.FS_HEADING, true, accent if enabled else InkUI.MUTED)
 	v.add_child(t)
 	var d := Label.new()
 	d.text = desc if enabled else disabled_tip
 	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(d, 12, false, InkUI.SECONDARY if enabled else InkUI.MUTED)
+	InkUI.apply_label_font(d, InkUI.FS_BODY, false, InkUI.SECONDARY if enabled else InkUI.MUTED)
 	v.add_child(d)
 	var btn := Button.new()
 	btn.text = "入內" if enabled else "不可"
 	btn.disabled = not enabled
-	InkUI.apply_button_font(btn, 14, InkUI.INK if enabled else InkUI.MUTED)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.INK if enabled else InkUI.MUTED)
 	if enabled:
 		btn.add_theme_stylebox_override(
 			"normal", InkUI.button_style(accent.lightened(0.35), accent)
@@ -2833,7 +2833,7 @@ func _fill_altar() -> void:
 	mode_title.text = "奪基" if _altar_mode == "duoji" else "改命"
 	InkUI.apply_label_font(
 		mode_title,
-		18,
+		InkUI.FS_SUBHEAD,
 		true,
 		InkUI.DUOJI if _altar_mode == "duoji" else InkUI.XINMO
 	)
@@ -2896,7 +2896,7 @@ func _make_disabled_note(title: String, tip: String) -> Button:
 	btn.tooltip_text = tip
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn.custom_minimum_size = Vector2(0, 48)
-	InkUI.apply_button_font(btn, 13, InkUI.MUTED)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.MUTED)
 	btn.add_theme_stylebox_override(
 		"disabled",
 		InkUI.button_style(InkUI.UTILITY_DISABLED, InkUI.UTILITY_DISABLED_BORDER)
@@ -2910,7 +2910,7 @@ func _make_rtl_block(bbcode: String) -> RichTextLabel:
 	rtl.fit_content = true
 	rtl.scroll_active = false
 	rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_richtext_font(rtl, 12, InkUI.INK)
+	InkUI.apply_richtext_font(rtl, InkUI.FS_BODY, InkUI.INK)
 	rtl.text = bbcode
 	return rtl
 
@@ -2918,7 +2918,7 @@ func _make_rtl_block(bbcode: String) -> RichTextLabel:
 func _make_section_title(text: String, color: Color = InkUI.INK) -> Label:
 	var l := Label.new()
 	l.text = text
-	InkUI.apply_label_font(l, 14, true, color)
+	InkUI.apply_label_font(l, InkUI.FS_BODY, true, color)
 	return l
 
 
@@ -2997,11 +2997,11 @@ func _build_seed_overlay() -> void:
 	var title := Label.new()
 	title.text = "道種匣"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(title, 18, true, InkUI.DUOJI)
+	InkUI.apply_label_font(title, InkUI.FS_SUBHEAD, true, InkUI.DUOJI)
 	head.add_child(title)
 	var close_btn := Button.new()
 	close_btn.text = "關閉"
-	InkUI.apply_button_font(close_btn, 12)
+	InkUI.apply_button_font(close_btn, InkUI.FS_BODY)
 	close_btn.add_theme_stylebox_override(
 		"normal", InkUI.button_style(InkUI.UTILITY_BTN, InkUI.UTILITY_BORDER)
 	)
@@ -3013,7 +3013,7 @@ func _build_seed_overlay() -> void:
 
 	_seed_hint = Label.new()
 	_seed_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_seed_hint, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(_seed_hint, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	v.add_child(_seed_hint)
 
 	var scroll := ScrollContainer.new()
@@ -3031,7 +3031,7 @@ func _build_seed_overlay() -> void:
 	var foot := Label.new()
 	foot.text = "道種只分品質；來源道基僅註記。改命刻哪基由護道錄決定。"
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(foot, 10, false, InkUI.MUTED)
+	InkUI.apply_label_font(foot, InkUI.FS_MICRO, false, InkUI.MUTED)
 	v.add_child(foot)
 
 
@@ -3072,7 +3072,7 @@ func _refresh_seed_overlay_grid() -> void:
 		cell.custom_minimum_size = Vector2(72, 72)
 		cell.text = "%s\n×%d" % [q, count]
 		cell.clip_text = true
-		InkUI.apply_button_font(cell, 13, InkUI.INK)
+		InkUI.apply_button_font(cell, InkUI.FS_BODY, InkUI.INK)
 		var selected := q == selected_q
 		cell.add_theme_stylebox_override(
 			"normal",
@@ -3139,24 +3139,24 @@ func _make_gaiming_seed_summary() -> PanelContainer:
 	m.add_child(v)
 	var t := Label.new()
 	t.text = "道種"
-	InkUI.apply_label_font(t, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(t, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	v.add_child(t)
 	var status := Label.new()
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if GameSession.dao_seeds.is_empty():
 		status.text = "匣中無種。"
-		InkUI.apply_label_font(status, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(status, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	else:
 		status.text = "已選「%s」· 庫存 %d（僅品質檔，不按來源基拆種）" % [
 			_selected_seed_quality(),
 			GameSession.dao_seeds.size(),
 		]
-		InkUI.apply_label_font(status, 11, false, InkUI.INK)
+		InkUI.apply_label_font(status, InkUI.FS_CAPTION, false, InkUI.INK)
 	v.add_child(status)
 	var open_btn := Button.new()
 	open_btn.text = "開啟道種匣…"
 	open_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_button_font(open_btn, 13)
+	InkUI.apply_button_font(open_btn, InkUI.FS_BODY)
 	open_btn.add_theme_stylebox_override(
 		"normal", InkUI.button_style(InkUI.DUOJI.lightened(0.4), InkUI.DUOJI)
 	)
@@ -3202,7 +3202,7 @@ func _make_gaiming_skill_row(
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		btn.custom_minimum_size = Vector2(0, 44)
-		InkUI.apply_button_font(btn, 13, InkUI.INK)
+		InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.INK)
 		## 懸停特效加明顯：心魔色邊＋提亮底
 		btn.add_theme_stylebox_override(
 			"normal", InkUI.button_style(InkUI.BG, InkUI.STROKE, 4)
@@ -3241,7 +3241,7 @@ func _make_gaiming_skill_row(
 	head.text = "%s〔%s〕 · 已異化" % [sname, tag_label]
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_button_font(head, 13, InkUI.XINMO)
+	InkUI.apply_button_font(head, InkUI.FS_BODY, InkUI.XINMO)
 	_style_hover_button(head, InkUI.XINMO.lightened(0.55), InkUI.XINMO)
 	head.pressed.connect(func() -> void:
 		_open_gaiming_skill_confirm(cap_sid, cap_tag, cap_name)
@@ -3264,7 +3264,7 @@ func _make_gaiming_skill_row(
 	detail.fit_content = true
 	detail.scroll_active = false
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_richtext_font(detail, 11, InkUI.INK)
+	InkUI.apply_richtext_font(detail, InkUI.FS_CAPTION, InkUI.INK)
 	detail.text = (
 		"%s"
 		+ "[color=%s]道基「%s」[/color]\n"
@@ -3286,13 +3286,13 @@ func _make_gaiming_confirm_seed_block() -> VBoxContainer:
 	box.add_theme_constant_override("separation", 6)
 	var head := Label.new()
 	head.text = "道種（確認時耗用）"
-	InkUI.apply_label_font(head, 12, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(head, InkUI.FS_BODY, true, InkUI.SECONDARY)
 	box.add_child(head)
 	_clamp_gaiming_seed_index()
 	if GameSession.dao_seeds.is_empty():
 		var empty := Label.new()
 		empty.text = "匣中無種，無法異化。確認鈕已鎖定。"
-		InkUI.apply_label_font(empty, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(empty, InkUI.FS_CAPTION, false, InkUI.MUTED)
 		box.add_child(empty)
 		return box
 	var row := HBoxContainer.new()
@@ -3304,11 +3304,11 @@ func _make_gaiming_confirm_seed_block() -> VBoxContainer:
 		GameSession.dao_seeds.size(),
 	]
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(status, 11, false, InkUI.INK)
+	InkUI.apply_label_font(status, InkUI.FS_CAPTION, false, InkUI.INK)
 	row.add_child(status)
 	var open_btn := Button.new()
 	open_btn.text = "選道種…"
-	InkUI.apply_button_font(open_btn, 12)
+	InkUI.apply_button_font(open_btn, InkUI.FS_BODY)
 	open_btn.add_theme_stylebox_override(
 		"normal", InkUI.button_style(InkUI.DUOJI.lightened(0.4), InkUI.DUOJI)
 	)
@@ -3321,7 +3321,7 @@ func _make_gaiming_confirm_seed_block() -> VBoxContainer:
 		stone_hint.text = "靈石不足（需 %d，現有 %d）。" % [
 			GameSession.GAIMING_STONE_COST, GameSession.spirit_stones,
 		]
-		InkUI.apply_label_font(stone_hint, 11, false, InkUI.SACRIFICE)
+		InkUI.apply_label_font(stone_hint, InkUI.FS_CAPTION, false, InkUI.SACRIFICE)
 		box.add_child(stone_hint)
 	return box
 

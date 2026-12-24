@@ -26,7 +26,7 @@ static func _make_affix_chip(affix_name: String, kind: String) -> PanelContainer
 	lbl.text = affix_name
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(lbl, 12, false, fg)
+	InkUI.apply_label_font(lbl, InkUI.FS_BODY, false, fg)
 	panel.add_child(lbl)
 	panel.tooltip_text = GameSession.affix_tooltip(affix_name)
 	lbl.tooltip_text = panel.tooltip_text
@@ -48,7 +48,7 @@ static func _make_affix_chance_block(affix_name: String, kind: String, chance: f
 		odds.text = "機率 %.0f%%" % (chance * 100.0)
 	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	InkUI.apply_label_font(
-		odds, 10, false, InkUI.XINMO if kind == "neg" else InkUI.DUOJI
+		odds, InkUI.FS_MICRO, false, InkUI.XINMO if kind == "neg" else InkUI.DUOJI
 	)
 	box.add_child(odds)
 	return box
@@ -64,7 +64,7 @@ static func _make_empty_affix_chip(text: String) -> PanelContainer:
 	var lbl := Label.new()
 	lbl.text = text
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(lbl, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(lbl, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	panel.add_child(lbl)
 	return panel
 
@@ -88,6 +88,6 @@ static func _make_affix_explain_row(affix_name: String, kind: String) -> HBoxCon
 		expl.text = "%s（%s）" % [summary, numbers]
 	else:
 		expl.text = summary if summary != "" else "—"
-	InkUI.apply_label_font(expl, 11, false, InkUI.INK)
+	InkUI.apply_label_font(expl, InkUI.FS_CAPTION, false, InkUI.INK)
 	row.add_child(expl)
 	return row

@@ -73,6 +73,17 @@ const LOG_XINMO := "#6B4E6E"
 const FONT_SANS_PATH := "res://fonts/NotoSansTC-Regular.ttf"
 const FONT_SERIF_PATH := "res://fonts/NotoSerifTC-Regular.ttf"
 
+## 字級階層（設計像素，對應 1280×720 的 viewport 座標系）。
+## Godot 的 font_size 是 em 方框，CJK 墨跡僅佔約 90%，故實際可見字高
+## 約為 0.96 × 設定值 − 0.76；分級門檻見 docs/style/PRESENTATION.md。
+## 內文級（FS_BODY 以上）可見字高 ≥ 14px；輔助級（FS_CAPTION）≥ 12px。
+const FS_TITLE := 28      ## 畫面主標題（可見 ≈26.1px）
+const FS_HEADING := 22    ## 區塊標題／大卡標題（可見 ≈20.4px）
+const FS_SUBHEAD := 18    ## 卡片標題、角色名（可見 ≈16.5px）
+const FS_BODY := 16       ## 內文、按鈕、資源列（可見 ≈14.6px）
+const FS_CAPTION := 14    ## 輔助說明、帶標籤（可見 ≈12.7px）
+const FS_MICRO := 12      ## 僅限血條數字、chip 等無法加高的容器（可見 ≈10.8px）
+
 static var _sans: Font = null
 static var _serif: Font = null
 
@@ -118,7 +129,7 @@ static func apply_richtext_font(rtl: RichTextLabel, size: int, color: Color = IN
 	rtl.add_theme_color_override("default_color", color)
 
 
-static func apply_button_font(btn: Button, size: int = 13, color: Color = INK) -> void:
+static func apply_button_font(btn: Button, size: int = FS_BODY, color: Color = INK) -> void:
 	var font: Font = sans()
 	if font:
 		btn.add_theme_font_override("font", font)

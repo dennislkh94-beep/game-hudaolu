@@ -63,7 +63,7 @@ func build_beat_ui(e: Dictionary, prev: Dictionary, content_root: VBoxContainer,
 		head.text = "· %s" % DuojiProse.beat_heading(b)
 		InkUI.apply_label_font(
 			head,
-			12,
+			InkUI.FS_BODY,
 			true,
 			InkUI.INK if is_current else InkUI.MUTED
 		)
@@ -76,10 +76,10 @@ func build_beat_ui(e: Dictionary, prev: Dictionary, content_root: VBoxContainer,
 		rtl.custom_minimum_size = Vector2(300, 0)
 		var body: String = DuojiProse.prose_for_beat(b, e, prev)
 		if is_current:
-			InkUI.apply_richtext_font(rtl, 13, InkUI.INK)
+			InkUI.apply_richtext_font(rtl, InkUI.FS_BODY, InkUI.INK)
 			rtl.text = body
 		else:
-			InkUI.apply_richtext_font(rtl, 12, InkUI.MUTED)
+			InkUI.apply_richtext_font(rtl, InkUI.FS_BODY, InkUI.MUTED)
 			rtl.text = "[color=#%s]%s[/color]" % [InkUI.MUTED.to_html(false), body]
 		text_col.add_child(rtl)
 
@@ -106,13 +106,13 @@ func _make_portrait(e: Dictionary, prev: Dictionary) -> PanelContainer:
 	var art := Label.new()
 	art.text = "立繪"
 	art.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(art, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(art, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	v.add_child(art)
 	_portrait_title = Label.new()
 	_portrait_title.text = str(prev.get("name", e.get("display_name", "")))
 	_portrait_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_portrait_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_portrait_title, 16, true, InkUI.INK)
+	InkUI.apply_label_font(_portrait_title, InkUI.FS_SUBHEAD, true, InkUI.INK)
 	v.add_child(_portrait_title)
 	_portrait_sub = Label.new()
 	_portrait_sub.text = "%s\n天生「%s」" % [
@@ -121,12 +121,12 @@ func _make_portrait(e: Dictionary, prev: Dictionary) -> PanelContainer:
 	]
 	_portrait_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_portrait_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_portrait_sub, 11, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(_portrait_sub, InkUI.FS_CAPTION, false, InkUI.SECONDARY)
 	v.add_child(_portrait_sub)
 	_portrait_bark = Label.new()
 	_portrait_bark.text = status_bark(e)
 	_portrait_bark.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	InkUI.apply_label_font(_portrait_bark, 11, false, InkUI.MUTED)
+	InkUI.apply_label_font(_portrait_bark, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	v.add_child(_portrait_bark)
 	portrait.modulate = Color(1, 1, 1, 1)
 	return portrait
