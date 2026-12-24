@@ -206,7 +206,7 @@ if "%RC%"=="0" goto :run_one_pass
 
 set /a FAIL_COUNT+=1
 set "FAILED_NAMES=%FAILED_NAMES% %TEST_NAME%"
-echo   result: FAIL  exit=%RC%  time=%T0% -^> %T1%
+echo   result: FAIL  exit=%RC%  time=%T0% to %T1%
 >> "%LOG%" echo result: FAIL exit=%RC%
 echo   --- output - also in log ---
 type "%OUT%"
@@ -215,7 +215,7 @@ goto :run_one_cleanup
 
 :run_one_pass
 set /a PASS_COUNT+=1
-echo   result: PASS  time=%T0% -^> %T1%
+echo   result: PASS  time=%T0% to %T1%
 >> "%LOG%" echo result: PASS
 
 :run_one_cleanup

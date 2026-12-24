@@ -61,7 +61,7 @@ set "AFTER="
 for /f "delims=" %%H in ('git rev-parse --short HEAD 2^>nul') do set "AFTER=%%H"
 
 if "%BEFORE%"=="%AFTER%" goto :pull_same
-echo       updated: %BEFORE% -^> %AFTER%
+echo       updated: %BEFORE% to %AFTER%
 goto :pull_done
 
 :pull_same
