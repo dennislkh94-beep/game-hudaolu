@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DaoBaseResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dao_base_resource.gd" id="1_dao"]
+
+[resource]
+script = ExtResource("1_dao")
+id = &"lengfeng"
+display_name = "冷鋒"
+one_liner = "殺機更準，血氣更薄。"
+profession = &"劍修"
+innate_deltas = {
+"crit_chance": 0.03,
+"max_hp": -1
+}
+innate_hp_policy = "clamp"
+innate_title = "冷鋒·薄命"
+innate_summary = "殺機更準，血氣更薄。"
+innate_numbers = "會心+3% · 最大生命−1"
+innate_growth = "成長偏置：會心略↑ · 生命略↓（升級表未開）"
+negative_id = &""
+positive_pools = {}
+affix_values = {
+"泛用改命": {"efficacy_bonus": 0.08}
+}

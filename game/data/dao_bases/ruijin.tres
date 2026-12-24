@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="DaoBaseResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dao_base_resource.gd" id="1_dao"]
+
+[resource]
+script = ExtResource("1_dao")
+id = &"ruijin"
+display_name = "銳金"
+one_liner = "鋒芒回噬——刀更快，人也更薄。"
+profession = &"劍修"
+innate_deltas = {
+"attack_power": 1,
+"max_hp": -2
+}
+innate_hp_policy = "clamp"
+innate_title = "銳金·鋒利體"
+innate_summary = "攻勢略銳，體魄略薄。"
+innate_numbers = "攻擊+1 · 最大生命−2"
+innate_growth = "成長偏置：攻略↑ · 生命略↓（升級表未開）"
+negative_id = &"自損"
+positive_pools = {
+"attack": ["破甲", "軍勢", "凝練"],
+"defense": ["荊棘"],
+"heal": ["割脈"],
+"weaken": ["破甲"],
+"support": []
+}
+affix_values = {
+"自損": {"self_hp_cost": 2},
+"破甲": {"defense_down": 1, "turns": 2},
+"軍勢": {"cast_chance": 0.20, "kill_bonus": 0.30},
+"凝練": {"efficacy_bonus": 0.15},
+"荊棘": {"reflect_ratio": 0.25},
+"割脈": {"efficacy_bonus": 0.15},
+"泛用改命": {"efficacy_bonus": 0.08}
+}

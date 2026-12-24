@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DaoBaseResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dao_base_resource.gd" id="1_dao"]
+
+[resource]
+script = ExtResource("1_dao")
+id = &"houtu"
+display_name = "厚土"
+one_liner = "根深難撼，身形偏沉——扛得住，也走不快。"
+profession = &"體修"
+innate_deltas = {
+"max_hp": 2,
+"speed": -1
+}
+innate_hp_policy = "full"
+innate_title = "厚土·沉重"
+innate_summary = "根深難撼，身形偏沉。"
+innate_numbers = "最大生命+2 · 速度−1"
+innate_growth = "成長偏置：生命略↑ · 速度略↓（升級表未開）"
+negative_id = &"泥濘"
+positive_pools = {
+"attack": ["崩拳"],
+"defense": ["磐減", "護層", "凝練"],
+"heal": [],
+"weaken": ["掩目"],
+"support": ["泥牆"]
+}
+affix_values = {
+"泥濘": {"speed": 1, "turns": 2},
+"崩拳": {"range": 1},
+"磐減": {"cap": 3, "turns": 4},
+"護層": {"ratio": 0.10, "turns": 2},
+"凝練": {"efficacy_bonus": 0.15},
+"掩目": {"dodge": 0.15},
+"泥牆": {"ratio": 0.06, "turns": 2},
+"泛用改命": {"efficacy_bonus": 0.08}
+}

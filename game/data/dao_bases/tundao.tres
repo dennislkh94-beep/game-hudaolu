@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="DaoBaseResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dao_base_resource.gd" id="1_dao"]
+
+[resource]
+script = ExtResource("1_dao")
+id = &"tundao"
+display_name = "吞刃"
+one_liner = "刀吞自己人的血才認得路。"
+profession = &"劍修"
+innate_deltas = {
+"attack_power": 1,
+"heal_taken_mult": 0.85
+}
+innate_hp_policy = "clamp"
+innate_title = "吞刃·噬血"
+innate_summary = "刀認血路；受療差，靠飲血續命。"
+innate_numbers = "攻擊+1 · 戰鬥內受療×0.85"
+innate_growth = "成長偏置：攻略↑ · 受療略↓（升級表未開）"
+negative_id = &"噬心"
+positive_pools = {
+"attack": ["飲血", "血債", "凝練"],
+"defense": ["血償"],
+"heal": ["血哺"],
+"weaken": ["血印"],
+"support": []
+}
+affix_values = {
+"噬心": {"team_demon": 1},
+"飲血": {"ratio": 0.20},
+"血債": {"atk_per": 1, "cap": 3, "turns": 2, "hit_stacks": 1, "kill_stacks": 2},
+"凝練": {"efficacy_bonus": 0.15},
+"血償": {"ratio": 0.40},
+"血哺": {"k": 0.50, "cap": 1.50},
+"血印": {"turns": 2},
+"泛用改命": {"efficacy_bonus": 0.08}
+}

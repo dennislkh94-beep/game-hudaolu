@@ -1,0 +1,262 @@
+[gd_scene load_steps=2 format=3 uid="uid://bcombatslice001"]
+
+[ext_resource type="Script" path="res://scripts/battle_controller.gd" id="1_battle"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_battle")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.902, 0.882, 0.839, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="StageLabel" type="Label" parent="Margin/VBox/Header"]
+custom_minimum_size = Vector2(168, 24)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.29, 0.37, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+text = "第一關．廢徑遭遇"
+vertical_alignment = 1
+
+[node name="TurnOrderRow" type="HBoxContainer" parent="Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_constants/separation = 4
+
+[node name="StatusLabel" type="Label" parent="Margin/VBox/Header"]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = ""
+
+[node name="AvgDemonLabel" type="Label" parent="Margin/VBox/Header"]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+text = ""
+
+[node name="ResetButton" type="Button" parent="Margin/VBox/Header"]
+custom_minimum_size = Vector2(64, 24)
+layout_mode = 2
+size_flags_vertical = 1
+text = "重置"
+
+[node name="Battlefield" type="Control" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 360)
+layout_mode = 2
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="Bottom" type="HBoxContainer" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 0
+clip_contents = true
+theme_override_constants/separation = 8
+
+[node name="ActorPanel" type="PanelContainer" parent="Margin/VBox/Bottom"]
+custom_minimum_size = Vector2(248, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+
+[node name="ActorInfo" type="RichTextLabel" parent="Margin/VBox/Bottom/ActorPanel"]
+custom_minimum_size = Vector2(232, 0)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.17, 0.18, 0.2, 1)
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="CommandPanel" type="PanelContainer" parent="Margin/VBox/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="CommandMargin" type="MarginContainer" parent="Margin/VBox/Bottom/CommandPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="CommandHBox" type="HBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CommandVBox" type="VBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox"]
+custom_minimum_size = Vector2(248, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="SkillButtons" type="HBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 8
+alignment = 0
+
+[node name="ActionRow" type="HBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+alignment = 0
+
+[node name="MoveButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
+custom_minimum_size = Vector2(52, 30)
+layout_mode = 2
+size_flags_vertical = 4
+text = "移動"
+
+[node name="SkipButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
+custom_minimum_size = Vector2(52, 30)
+layout_mode = 2
+size_flags_vertical = 4
+text = "調息"
+
+[node name="SacrificeButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
+custom_minimum_size = Vector2(56, 30)
+layout_mode = 2
+size_flags_vertical = 4
+text = "獻祭"
+
+[node name="CancelSkillButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
+custom_minimum_size = Vector2(52, 30)
+layout_mode = 2
+text = "取消"
+
+[node name="UseSkillButton" type="Button" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox/ActionRow"]
+visible = false
+custom_minimum_size = Vector2(52, 30)
+layout_mode = 2
+disabled = true
+text = "使用"
+
+[node name="HintLabel" type="Label" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/CommandVBox"]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.43, 0.45, 0.44, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
+clip_text = true
+vertical_alignment = 1
+
+[node name="SkillDesc" type="RichTextLabel" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.29, 0.37, 0.38, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+text = ""
+
+[node name="ItemVBox" type="VBoxContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox"]
+custom_minimum_size = Vector2(176, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+theme_override_constants/separation = 4
+
+[node name="ItemBagTitle" type="Label" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/ItemVBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.43, 0.45, 0.44, 1)
+theme_override_font_sizes/font_size = 11
+text = "物品"
+vertical_alignment = 1
+
+[node name="ItemGrid" type="GridContainer" parent="Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/ItemVBox"]
+custom_minimum_size = Vector2(176, 68)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 5
+
+[node name="InspectPanel" type="PanelContainer" parent="Margin/VBox/Bottom"]
+custom_minimum_size = Vector2(248, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="InspectMargin" type="MarginContainer" parent="Margin/VBox/Bottom/InspectPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="InspectVBox" type="VBoxContainer" parent="Margin/VBox/Bottom/InspectPanel/InspectMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InspectTitle" type="Label" parent="Margin/VBox/Bottom/InspectPanel/InspectMargin/InspectVBox"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.24, 0.2, 1)
+theme_override_font_sizes/font_size = 13
+text = "點選敵方查看"
+vertical_alignment = 1
+
+[node name="InspectStats" type="RichTextLabel" parent="Margin/VBox/Bottom/InspectPanel/InspectMargin/InspectVBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.17, 0.18, 0.2, 1)
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+fit_content = false
+scroll_active = true
+
+[node name="InspectSkills" type="VBoxContainer" parent="Margin/VBox/Bottom/InspectPanel/InspectMargin/InspectVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3

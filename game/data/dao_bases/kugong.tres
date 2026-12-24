@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DaoBaseResource" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dao_base_resource.gd" id="1_dao"]
+
+[resource]
+script = ExtResource("1_dao")
+id = &"kugong"
+display_name = "苦汞"
+one_liner = "汞洗心魔——洗不乾淨的會留在藥裡。"
+profession = &"藥修"
+innate_deltas = {
+"heart_demon": -2,
+"max_hp": -1
+}
+innate_hp_policy = "clamp"
+innate_title = "苦汞·清心"
+innate_summary = "藥氣洗念；洗不盡的留在藥裡。"
+innate_numbers = "生成心魔−2 · 最大生命−1"
+innate_growth = "成長偏置：心魔壓力略穩 · 生命略↓（升級表未開）"
+negative_id = &"汞逆"
+positive_pools = {
+"attack": [],
+"defense": [],
+"heal": ["盈劑", "續汞", "澄滴", "凝練"],
+"weaken": ["滯毒"],
+"support": ["洗念", "分劑"]
+}
+affix_values = {
+"汞逆": {"demon": 1},
+"盈劑": {"turns": 2},
+"續汞": {"ratio": 0.45},
+"澄滴": {"demon": 3},
+"凝練": {"efficacy_bonus": 0.15},
+"滯毒": {"stacks": 1},
+"洗念": {"demon": 2},
+"分劑": {"chance": 0.50},
+"泛用改命": {"efficacy_bonus": 0.08}
+}
