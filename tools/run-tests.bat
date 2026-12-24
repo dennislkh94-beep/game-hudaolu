@@ -64,7 +64,7 @@ rem ---------- 2. import (REQUIRED on a fresh clone) ----------
 rem  Without .godot\ the global class cache is missing, so every
 rem  class_name (Combatant, SkillData, ...) fails to resolve and
 rem  each test dies at parse time. --import builds that cache.
-echo [2/4] Preparing project cache (first run may take a minute) ...
+echo [2/4] Preparing project cache - first run may take a minute ...
 >> "%LOG%" echo.
 >> "%LOG%" echo --- import ---
 pushd "%GAME_DIR%"
@@ -97,7 +97,7 @@ echo       found %TEST_COUNT% suites:
 >> "%LOG%" echo suites: %TEST_COUNT%
 for %%T in (%TEST_LIST%) do call :echo_only "        - %%T"
 echo.
-echo       note: cross-process test is NOT auto-run (needs two phases).
+echo       note: cross-process test is NOT auto-run - needs two phases.
 echo             run it manually - see docs\SETUP.md
 echo.
 
@@ -208,7 +208,7 @@ set /a FAIL_COUNT+=1
 set "FAILED_NAMES=%FAILED_NAMES% %TEST_NAME%"
 echo   result: FAIL  exit=%RC%  time=%T0% -^> %T1%
 >> "%LOG%" echo result: FAIL exit=%RC%
-echo   --- output (also in log) ---
+echo   --- output - also in log ---
 type "%OUT%"
 echo   --- end output ---
 goto :run_one_cleanup
