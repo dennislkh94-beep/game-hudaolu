@@ -1,0 +1,208 @@
+name: Tests
+
+# 每次 push 到 main、開 PR、或手動觸發時，跑全部 headless 測試。
+# 等同在本機雙擊 tools/run-tests.bat，但唔需要自己開機。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 同一條 ref 有新 push 就取消舊的跑（省 runner 時間）
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 專案 project.godot 標 config/features = "4.7"，本機編輯器亦係 4.7.2，
+  # 所以釘死在 4.7.2-stable 以確保 CI 同本機行為一致。
+  # （godotengine/godot 目前最新 stable 係 4.8-stable；如日後專案升級，
+  #   改下面三個版本字串即可，其餘邏輯不用動。）
+  GODOT_VERSION: "4.7.2"
+  GODOT_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
+  # 官方 release 附帶的 SHA512-SUMS.txt 內容，用來確認下載檔沒被動過手腳
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+
+jobs:
+  headless-tests:
+    name: headless-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} (Linux, headless)
+        run: |
+          set -euo pipefail
+          url="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/${GODOT_ZIP}"
+          echo "downloading $url"
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors \
+            -o "$RUNNER_TEMP/godot.zip" "$url"
+
+          echo "verifying sha512"
+          echo "${GODOT_SHA512}  $RUNNER_TEMP/godot.zip" | sha512sum -c -
+
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/bin"
+          unzip -q -o "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          bin="$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          chmod +x "$bin"
+          # 之後的 step 直接用 `godot` 這個名字
+          ln -sf "$bin" "$RUNNER_TEMP/bin/godot"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+          "$bin" --version
+
+      # 全新 clone 沒有 game/.godot/，class 快取不存在，
+      # Combatant / SkillData / DaoBaseResource 等 class_name 會全部解析失敗，
+      # 每套測試一啟動就掛。--import 會建立 .godot/global_script_class_cache.cfg。
+      - name: Import project (build class_name cache)
+        working-directory: game
+        run: |
+          # GitHub 預設用 `bash -e` 跑 step，任何一條指令非 0 就會整步中止。
+          # 這裡刻意關掉 errexit，改為自己判斷每個 exit code ——
+          # 否則一套測試失敗就會令後面幾套唔跑、總表又唔出，好難查。
+          set +e
+          set -uo pipefail
+          logs="$GITHUB_WORKSPACE/test-logs"
+          mkdir -p "$logs"
+
+          godot --headless --path . --import 2>&1 | tee "$logs/00-import.log"
+          rc=${PIPESTATUS[0]}
+
+          if [ "$rc" -ne 0 ]; then
+            # Godot 有時會因為 import 警告而回非 0；唔好因此擋住測試，
+            # 真正嘅關卡係下面每套測試自己的 exit code。
+            echo "::warning title=Import returned non-zero::exit=$rc — 繼續，下面測試結果為準"
+          fi
+
+          if [ ! -f .godot/global_script_class_cache.cfg ]; then
+            echo "::error::Import 沒有產生 .godot/global_script_class_cache.cfg，class_name 一定解析失敗"
+            exit 1
+          fi
+
+      - name: Run headless test suites
+        working-directory: game
+        run: |
+          # 同 import 那步：關掉 errexit，逐套自己判斷成敗，
+          # 確保一套失敗唔會令其餘幾套唔跑、總表照樣印出。
+          set +e
+          set -uo pipefail
+          logs="$GITHUB_WORKSPACE/test-logs"
+          mkdir -p "$logs"
+
+          failed=""
+          suites=0
+          assertions=0
+
+          # 用 glob 掃描，新增 headless_*_test.gd 會自動納入，不必改 workflow。
+          for f in scripts/headless_*_test.gd; do
+            if [ ! -e "$f" ]; then
+              echo "::error::找不到任何 game/scripts/headless_*_test.gd"
+              exit 1
+            fi
+            name="$(basename "$f" .gd)"
+            suites=$((suites + 1))
+
+            echo "::group::▶ $name"
+            godot --headless --path . --script "res://$f" 2>&1 | tee "$logs/$name.log"
+            rc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+
+            pass_n=$(grep -c '^PASS ' "$logs/$name.log" || true)
+            assertions=$((assertions + pass_n))
+
+            if [ "$rc" -ne 0 ]; then
+              echo "::error title=$name failed::$name 以 exit=$rc 結束（$pass_n 個斷言通過）"
+              failed="$failed $name"
+            elif ! grep -q 'ALL_TESTS_PASSED' "$logs/$name.log"; then
+              # exit code 0 但沒有印 ALL_TESTS_PASSED，視為失敗（防呆）
+              echo "::error title=$name failed::$name exit=0 但沒有印出 ALL_TESTS_PASSED"
+              failed="$failed $name"
+            else
+              echo "✅ $name — PASS（$pass_n 個斷言）"
+            fi
+          done
+
+          # 跨進程存檔測試：兩段式，要分兩個進程跑（檔名故意不用 headless_ 前綴，
+          # 所以上面的 glob 掃不到它，這裡另外跑）。
+          xproc="scripts/xproc_save_test.gd"
+          if [ -f "$xproc" ]; then
+            xproc_ok=1
+
+            echo "::group::▶ xproc_save_test (phase=write)"
+            godot --headless --path . --script "res://$xproc" -- phase=write 2>&1 \
+              | tee "$logs/xproc_save_test.write.log"
+            wrc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+
+            echo "::group::▶ xproc_save_test (phase=read)"
+            godot --headless --path . --script "res://$xproc" -- phase=read 2>&1 \
+              | tee "$logs/xproc_save_test.read.log"
+            rrc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+
+            xpass=$(grep -c '^PASS ' "$logs/xproc_save_test.read.log" || true)
+            assertions=$((assertions + xpass))
+
+            if [ "$wrc" -ne 0 ]; then
+              echo "::error title=xproc_save_test write failed::phase=write exit=$wrc"
+              xproc_ok=0
+            fi
+            if [ "$rrc" -ne 0 ] || ! grep -q 'ALL_TESTS_PASSED' "$logs/xproc_save_test.read.log"; then
+              echo "::error title=xproc_save_test read failed::phase=read exit=$rrc（或缺少 ALL_TESTS_PASSED）"
+              xproc_ok=0
+            fi
+
+            if [ "$xproc_ok" -eq 1 ]; then
+              echo "✅ xproc_save_test — PASS（write → read，$xpass 個斷言）"
+            else
+              failed="$failed xproc_save_test"
+            fi
+            suites=$((suites + 1))
+          fi
+
+          {
+            echo "### Headless tests"
+            echo ""
+            echo "| 項目 | 數量 |"
+            echo "| --- | --- |"
+            echo "| 測試套數 | $suites |"
+            echo "| 通過斷言 | $assertions |"
+            echo ""
+            if [ -n "$failed" ]; then
+              echo "**FAILED:** \`${failed# }\`"
+            else
+              echo "**ALL_TESTS_PASSED** ✅"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+          echo
+          if [ -n "$failed" ]; then
+            echo "=============================================="
+            echo "  FAILED:${failed}"
+            echo "  （$suites 套 / $assertions 個通過斷言）"
+            echo "  完整輸出見 artifact: test-logs"
+            echo "=============================================="
+            exit 1
+          fi
+
+          echo "=============================================="
+          echo "  ALL PASSED: $suites of $suites suites"
+          echo "  assertions passed: $assertions"
+          echo "=============================================="
+
+      # 無論成敗都存檔，失敗時方便看哪一套、哪一行出事。
+      # continue-on-error：artifact 只是查錯用的附件，上傳失敗（例如 quota）
+      # 不應該把一次測試全過嘅 run 變成紅叉。真正嘅關卡係上面測試 step。
+      - name: Upload test logs
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: test-logs/
+          if-no-files-found: warn
+          retention-days: 30

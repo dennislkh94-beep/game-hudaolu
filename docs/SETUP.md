@@ -184,3 +184,70 @@ cd game
 
 看到 `ALL_TESTS_PASSED` 即通過。
 
+
+---
+
+## 自動測試（GitHub Actions）
+
+**不想每次手動雙擊 `.bat`？push 上 GitHub 就會自動跑。**
+
+workflow 檔：`.github/workflows/tests.yml`，job 名稱 `headless-tests`。
+
+### 甚麼時候會跑
+
+| 事件 | 說明 |
+| --- | --- |
+| push 到 `main` | 每次 push 自動跑 |
+| Pull Request | 開 PR 或往 PR 推新 commit 都跑（PR 頁會顯示綠勾／紅叉） |
+| 手動 | repo → **Actions** → 左邊 `Tests` → 右上 **Run workflow** |
+
+同一條分支連續 push 時，舊的那次會自動取消，只跑最新的。
+
+### 它做的事
+
+等同把 `tools\run-tests.bat` 搬到雲上跑，但多了幾層保險：
+
+1. **裝 Godot**：Ubuntu runner 上沒有 Godot，workflow 直接下載官方 release 的 `Godot_v4.7.2-stable_linux.x86_64.zip`，並用官方 `SHA512-SUMS.txt` 的 hash 核對下載檔（防止半截檔或中間被換）。
+2. **`--headless --import`**：全新 clone 沒有 `game/.godot/`，`Combatant`／`SkillData` 等 `class_name` 全部解析失敗——這步**不能省**。workflow 會檢查 `.godot/global_script_class_cache.cfg` 有沒有真的生出來，沒有就直接報錯。
+3. **跑全部 `game/scripts/headless_*_test.gd`**：用 shell glob 掃描，**新增測試會自動納入，不用改 workflow**。每套分開一個 log group，印出名字、PASS／FAIL 與斷言數。
+4. **跨進程存檔測試**：`xproc_save_test.gd` 檔名沒有 `headless_` 前綴，glob 掃不到，所以另外用兩個進程跑（`phase=write` → `phase=read`）。
+5. **上傳 artifact**：完整輸出打包成 `test-logs`，保留 30 天。
+
+### 判定標準（比 .bat 更嚴）
+
+任何一套只要符合以下任一條件就算失敗，整個 job 紅叉：
+
+- Godot 的 exit code ≠ 0
+- 或者 exit code = 0 但輸出裡**沒有** `ALL_TESTS_PASSED`（防呆：避免腳本提早 `quit(0)` 也被當成通過）
+
+目前基準：**6 套（5 套 headless + 1 套 xproc 兩段式）、113 個斷言**。
+
+### 怎麼看結果
+
+1. 去 repo 的 **Actions** 分頁（`https://github.com/dennislkh94-beep/game-hudaolu/actions`）。
+2. 最新那次 push 那行：**綠勾 = 全過**，**紅叉 = 有套掛了**。
+3. 紅叉點進去 → 左邊 **`headless-tests`** → 展開紅色的 step：
+   - `Run headless test suites` 裡每個 `▶ 測試名` 是一個可折疊的 group，直接看哪個 group 出現 `FAIL`。
+   - 最底下的 summary 會列出 `FAILED: <套名>` 與通過的斷言數。
+4. 想下載完整原始輸出：同一頁最下面 **Artifacts** → `test-logs`（zip 內每套一個 `.log`，另有 `00-import.log` 與 `xproc_save_test.write/read.log`）。
+
+PR 的話更直接：PR 頁最下面會出現 `headless-tests` 這一項，紅叉時按 **Details** 就跳到上面那個 log 頁。
+
+### 常見紅叉原因
+
+| 現象 | 原因 |
+| --- | --- |
+| 每套都在 parse 階段掛、說 `Could not find type "Combatant"` | import step 沒成功（`.godot/global_script_class_cache.cfg` 不存在），看 `00-import.log` |
+| 只有某套 FAIL | 真的是斷言掛了，看該套的 group 輸出 |
+| `xproc_save_test` 只有 phase=read 紅 | 兩段式之間存檔沒寫成功，看 `.write.log` |
+| 下載 Godot 失敗／sha512 不符 | GitHub release 網路問題，或 `GODOT_SHA512` 被改錯；re-run job 通常可解 |
+
+### 想升級 Godot 版本
+
+改 `tests.yml` 頂部三個 `env` 值即可，其餘邏輯不用動：
+
+```yaml
+GODOT_VERSION: "4.7.2"
+GODOT_ZIP: "Godot_v4.7.2-stable_linux.x86_64.zip"
+GODOT_SHA512: "<該 zip 在 SHA512-SUMS.txt 裡的 hash>"
+```
