@@ -1,0 +1,2 @@
+此目錄由 tools\screenshot.bat 寫入，不需讓 Godot 匯入。
+.gdignore 讓 Godot 完全略過本目錄，避免每個 PNG 產生 .import 檔與匯入快取。

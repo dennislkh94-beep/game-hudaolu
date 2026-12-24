@@ -67,3 +67,7 @@ tools/last-test-log.txt
 
 # 一次性 bootstrap 腳本（本機維運用；repo 已建好後無用）
 push-game-hudaolu.sh
+
+# 自動截圖產物（tools/screenshot.bat 每次執行產生；本機暫存，不進版控）
+# 只忽略 PNG，同目錄的 .gdignore 仍須納入版控。
+game/screenshots/auto/*.png
