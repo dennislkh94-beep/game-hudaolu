@@ -27,12 +27,12 @@ static func _make_roster_portrait_block(e: Dictionary) -> PanelContainer:
 	var art_title := Label.new()
 	art_title.text = "立繪佔位"
 	art_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(art_title, 11, true, InkUI.MUTED)
+	InkUI.apply_label_font(art_title, InkUI.FS_CAPTION, true, InkUI.MUTED)
 	art_v.add_child(art_title)
 	var art_name := Label.new()
 	art_name.text = str(e.get("display_name", ""))
 	art_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(art_name, 14, true, InkUI.INK)
+	InkUI.apply_label_font(art_name, InkUI.FS_BODY, true, InkUI.INK)
 	art_v.add_child(art_name)
 	return art
 
@@ -124,13 +124,13 @@ static func _make_roster_attr_cell(
 	glyph.text = icon_glyph
 	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(glyph, 10, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(glyph, InkUI.FS_MICRO, true, InkUI.SECONDARY)
 	icon.add_child(glyph)
 	row.add_child(icon)
 	var val := Label.new()
 	val.text = value
 	val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	InkUI.apply_label_font(val, 11, false, value_color)
+	InkUI.apply_label_font(val, InkUI.FS_CAPTION, false, value_color)
 	row.add_child(val)
 	return row
 
@@ -150,7 +150,7 @@ static func _make_roster_innate_head_row(
 
 	var pre := Label.new()
 	pre.text = "%s · " % dao_path
-	InkUI.apply_label_font(pre, 12, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(pre, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	head.add_child(pre)
 
 	var innate_btn := LinkButton.new()
@@ -160,7 +160,7 @@ static func _make_roster_innate_head_row(
 	innate_btn.add_theme_color_override("font_color", InkUI.DUOJI)
 	innate_btn.add_theme_color_override("font_hover_color", InkUI.DUOJI.lightened(0.15))
 	innate_btn.add_theme_color_override("font_pressed_color", InkUI.DUOJI.darkened(0.1))
-	InkUI.apply_label_font(innate_btn, 12, false, InkUI.DUOJI)
+	InkUI.apply_label_font(innate_btn, InkUI.FS_BODY, false, InkUI.DUOJI)
 	var cap_base := innate
 	if on_innate_pressed.is_valid():
 		innate_btn.pressed.connect(func() -> void: on_innate_pressed.call(cap_base))
@@ -169,7 +169,7 @@ static func _make_roster_innate_head_row(
 	var post := Label.new()
 	var status_s := (" · " + "、".join(status_bits)) if not status_bits.is_empty() else ""
 	post.text = " · 異化槽 %d/%d%s" % [alt_count, ALTERATION_SLOTS_UI, status_s]
-	InkUI.apply_label_font(post, 12, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(post, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	head.add_child(post)
 	return head
 
@@ -188,13 +188,13 @@ static func _make_stat_bar(
 	var name_lbl := Label.new()
 	name_lbl.text = label
 	name_lbl.custom_minimum_size = Vector2(36, 0)
-	InkUI.apply_label_font(name_lbl, 11, true, InkUI.SECONDARY)
+	InkUI.apply_label_font(name_lbl, InkUI.FS_CAPTION, true, InkUI.SECONDARY)
 	row.add_child(name_lbl)
 	var num := Label.new()
 	num.text = "%d / %d" % [cur, mx]
 	num.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	InkUI.apply_label_font(num, 11, false, InkUI.INK)
+	InkUI.apply_label_font(num, InkUI.FS_CAPTION, false, InkUI.INK)
 	row.add_child(num)
 	var bar := ProgressBar.new()
 	bar.min_value = 0

@@ -37,7 +37,7 @@ func _ready() -> void:
 	margin.add_child(vbox)
 
 	_title = Label.new()
-	InkUI.apply_label_font(_title, 20, true, InkUI.INK)
+	InkUI.apply_label_font(_title, InkUI.FS_HEADING, true, InkUI.INK)
 	vbox.add_child(_title)
 
 	_body = RichTextLabel.new()
@@ -46,13 +46,13 @@ func _ready() -> void:
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body.custom_minimum_size = Vector2(0, 240)
 	_body.scroll_active = true
-	InkUI.apply_richtext_font(_body, 13, InkUI.INK)
+	InkUI.apply_richtext_font(_body, InkUI.FS_BODY, InkUI.INK)
 	vbox.add_child(_body)
 
 	_confirm = Button.new()
 	_confirm.text = "確認"
 	_confirm.custom_minimum_size = Vector2(120, 36)
-	InkUI.apply_button_font(_confirm, 14)
+	InkUI.apply_button_font(_confirm, InkUI.FS_BODY)
 	var bs := InkUI.button_style(InkUI.DUOJI.lightened(0.35), InkUI.DUOJI)
 	_confirm.add_theme_stylebox_override("normal", bs)
 	var hov := bs.duplicate()

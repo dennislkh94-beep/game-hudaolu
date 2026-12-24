@@ -126,7 +126,7 @@ func _apply_ink_chrome() -> void:
 	var bg := get_node_or_null("Background") as ColorRect
 	if bg:
 		bg.color = InkUI.BG
-	InkUI.apply_label_font(stage_label, 13, false, InkUI.SECONDARY)
+	InkUI.apply_label_font(stage_label, InkUI.FS_BODY, false, InkUI.SECONDARY)
 	if status_label:
 		status_label.visible = false
 	if avg_demon_label:
@@ -135,26 +135,26 @@ func _apply_ink_chrome() -> void:
 		hint_label.visible = false
 	var item_title := get_node_or_null("Margin/VBox/Bottom/CommandPanel/CommandMargin/CommandHBox/ItemVBox/ItemBagTitle") as Label
 	if item_title:
-		InkUI.apply_label_font(item_title, 11, false, InkUI.MUTED)
+		InkUI.apply_label_font(item_title, InkUI.FS_CAPTION, false, InkUI.MUTED)
 	if skill_desc:
 		skill_desc.bbcode_enabled = true
 		skill_desc.fit_content = false
 		skill_desc.scroll_active = true
 		skill_desc.meta_underlined = false
-		InkUI.apply_richtext_font(skill_desc, 13, InkUI.SECONDARY)
+		InkUI.apply_richtext_font(skill_desc, InkUI.FS_BODY, InkUI.SECONDARY)
 		if not skill_desc.meta_hover_started.is_connected(_on_skill_desc_meta_hover):
 			skill_desc.meta_hover_started.connect(_on_skill_desc_meta_hover)
 		if not skill_desc.meta_hover_ended.is_connected(_on_skill_desc_meta_hover_end):
 			skill_desc.meta_hover_ended.connect(_on_skill_desc_meta_hover_end)
-	InkUI.apply_label_font(inspect_title, 13, false, InkUI.SACRIFICE)
-	InkUI.apply_richtext_font(actor_info, 12, InkUI.INK)
-	InkUI.apply_richtext_font(inspect_stats, 11, InkUI.INK)
-	InkUI.apply_button_font(reset_button, 12)
-	InkUI.apply_button_font(move_button, 14)
-	InkUI.apply_button_font(skip_button, 14)
-	InkUI.apply_button_font(sacrifice_button, 14)
-	InkUI.apply_button_font(use_skill_button, 13)
-	InkUI.apply_button_font(cancel_skill_button, 13)
+	InkUI.apply_label_font(inspect_title, InkUI.FS_BODY, false, InkUI.SACRIFICE)
+	InkUI.apply_richtext_font(actor_info, InkUI.FS_BODY, InkUI.INK)
+	InkUI.apply_richtext_font(inspect_stats, InkUI.FS_CAPTION, InkUI.INK)
+	InkUI.apply_button_font(reset_button, InkUI.FS_BODY)
+	InkUI.apply_button_font(move_button, InkUI.FS_BODY)
+	InkUI.apply_button_font(skip_button, InkUI.FS_BODY)
+	InkUI.apply_button_font(sacrifice_button, InkUI.FS_BODY)
+	InkUI.apply_button_font(use_skill_button, InkUI.FS_BODY)
+	InkUI.apply_button_font(cancel_skill_button, InkUI.FS_BODY)
 	_style_neutral_button(reset_button)
 	_style_neutral_button(use_skill_button)
 	_style_neutral_button(cancel_skill_button)
@@ -206,7 +206,7 @@ func _build_karma_bar() -> void:
 	karma_label = Label.new()
 	karma_label.name = "KarmaLabel"
 	karma_label.text = "共業 — · 清平"
-	InkUI.apply_label_font(karma_label, 12, false, InkUI.KARMA)
+	InkUI.apply_label_font(karma_label, InkUI.FS_BODY, false, InkUI.KARMA)
 	karma_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	karma_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_child(karma_label)
@@ -214,7 +214,7 @@ func _build_karma_bar() -> void:
 	karma_possessed_label = Label.new()
 	karma_possessed_label.name = "KarmaPossessedLabel"
 	karma_possessed_label.text = ""
-	InkUI.apply_label_font(karma_possessed_label, 11, false, InkUI.XINMO)
+	InkUI.apply_label_font(karma_possessed_label, InkUI.FS_CAPTION, false, InkUI.XINMO)
 	karma_possessed_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	karma_possessed_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_child(karma_possessed_label)
@@ -287,9 +287,8 @@ func _style_utility_button(btn: Button) -> void:
 	btn.add_theme_stylebox_override("pressed", pressed)
 	var disabled := InkUI.button_style(InkUI.UTILITY_DISABLED, InkUI.UTILITY_DISABLED_BORDER, 3)
 	btn.add_theme_stylebox_override("disabled", disabled)
-	InkUI.apply_button_font(btn, 14, InkUI.UTILITY_BTN_TEXT)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.UTILITY_BTN_TEXT)
 	btn.add_theme_color_override("font_disabled_color", InkUI.MUTED)
-	InkUI.apply_button_font(btn, 12, InkUI.MUTED)
 
 
 func _style_sacrifice_button(btn: Button) -> void:
@@ -308,7 +307,7 @@ func _style_sacrifice_button(btn: Button) -> void:
 	disabled.bg_color = InkUI.SACRIFICE.darkened(0.35)
 	disabled.border_color = InkUI.MUTED
 	btn.add_theme_stylebox_override("disabled", disabled)
-	InkUI.apply_button_font(btn, 16, InkUI.SACRIFICE_BTN_TEXT)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY, InkUI.SACRIFICE_BTN_TEXT)
 	btn.text = "獻 祭"
 	btn.tooltip_text = "獻祭其他隊友（可失敗）。成功：職業雙段＋團債心魔；本趟退場，回城移出名冊。"
 
@@ -325,7 +324,7 @@ func _build_item_bag_slots() -> void:
 		slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		slot.focus_mode = Control.FOCUS_NONE
 		slot.clip_text = true
-		InkUI.apply_button_font(slot, 10)
+		InkUI.apply_button_font(slot, InkUI.FS_MICRO)
 		_style_item_slot(slot, false)
 		item_grid.add_child(slot)
 
@@ -400,7 +399,7 @@ func _style_skill_icon_button(btn: Button, skill: SkillData) -> void:
 		btn.clip_contents = true
 	else:
 		btn.text = skill.skill_name
-		InkUI.apply_button_font(btn, 11)
+		InkUI.apply_button_font(btn, InkUI.FS_CAPTION)
 
 
 func _style_neutral_button(btn: Button) -> void:
@@ -431,7 +430,7 @@ func _style_action_button(btn: Button, bg: Color) -> void:
 	disabled.bg_color = InkUI.EMPTY_CELL
 	disabled.border_color = InkUI.STROKE.darkened(0.1)
 	btn.add_theme_stylebox_override("disabled", disabled)
-	InkUI.apply_button_font(btn, 14)
+	InkUI.apply_button_font(btn, InkUI.FS_BODY)
 
 
 func _build_grid_cells() -> void:
@@ -550,7 +549,7 @@ func _make_unit_cell(unit_script: Script) -> Panel:
 	intent_l.visible = false
 	intent_l.custom_minimum_size = Vector2(0, 11)
 	intent_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	InkUI.apply_label_font(intent_l, 9, false, InkUI.KARMA)
+	InkUI.apply_label_font(intent_l, InkUI.FS_MICRO, false, InkUI.KARMA)
 	vbox.add_child(intent_l)
 
 	## 全身佔位區；名字疊在框左下，狀態小標疊在側邊
@@ -594,7 +593,7 @@ func _make_unit_cell(unit_script: Script) -> Panel:
 	icon_l.offset_top = -16
 	icon_l.offset_right = 88
 	icon_l.offset_bottom = -1
-	InkUI.apply_label_font(icon_l, 11, false, InkUI.INK)
+	InkUI.apply_label_font(icon_l, InkUI.FS_CAPTION, false, InkUI.INK)
 	figure_host.add_child(icon_l)
 
 	var hp_host := Control.new()
@@ -629,7 +628,7 @@ func _make_unit_cell(unit_script: Script) -> Panel:
 	hp_value.name = "HpValue"
 	hp_value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hp_value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	InkUI.apply_label_font(hp_value, 10, false, InkUI.HP_TEXT)
+	InkUI.apply_label_font(hp_value, InkUI.FS_MICRO, false, InkUI.HP_TEXT)
 	hp_value.add_theme_color_override("font_outline_color", Color(0.12, 0.14, 0.12, 0.9))
 	hp_value.add_theme_constant_override("outline_size", 2)
 	hp_value.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1273,7 +1272,7 @@ func _refresh_inspect_panel() -> void:
 		row.mouse_default_cursor_shape = Control.CURSOR_HELP
 		row.pressed.connect(_on_inspect_skill_pressed.bind(e, skill))
 		_style_neutral_button(row)
-		InkUI.apply_button_font(row, 11)
+		InkUI.apply_button_font(row, InkUI.FS_CAPTION)
 		inspect_skills.add_child(row)
 
 
@@ -1340,7 +1339,7 @@ func _refresh_turn_order_chips(ended: bool) -> void:
 		lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var fg: Color = Color("F5F0EA") if is_now else (InkUI.INK if waiting else InkUI.MUTED)
-		InkUI.apply_label_font(lab, 11, false, fg)
+		InkUI.apply_label_font(lab, InkUI.FS_CAPTION, false, fg)
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_child(lab)
 		turn_order_row.add_child(chip)
@@ -1456,7 +1455,7 @@ func _refresh_skill_panel() -> void:
 		refuse_btn.custom_minimum_size = Vector2(110, 32)
 		refuse_btn.pressed.connect(_on_voluntary_refuse)
 		_style_neutral_button(refuse_btn)
-		InkUI.apply_button_font(refuse_btn, 13)
+		InkUI.apply_button_font(refuse_btn, InkUI.FS_BODY)
 		skill_buttons.add_child(refuse_btn)
 		var pkg_lines: PackedStringArray = state.describe_bound_package_lines(
 			voluntary_offerer, true
