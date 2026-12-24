@@ -32,7 +32,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Godot ${{ env.GODOT_VERSION }} (Linux, headless)
         run: |
@@ -200,7 +200,7 @@ jobs:
       - name: Upload test logs
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-logs
           path: test-logs/
