@@ -62,6 +62,9 @@ playtest_events*.jsonl
 # 測試紀錄（run-tests.bat 每次覆寫；本機產物，不進版控）
 tools/last-test-log.txt
 
+# 清理紀錄（clean-godot-noise.bat 每次覆寫；本機產物，不進版控）
+tools/last-clean-log.txt
+
 # Python 位元碼
 *.py[cod]
 
