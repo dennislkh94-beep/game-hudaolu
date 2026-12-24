@@ -404,35 +404,88 @@ def stats_pure_pil(rgba: Image.Image) -> dict:
 
     # 前景遮罩（純 PIL 版）：有 alpha 用 alpha，否則以「非紙色」掃描
     ink_bbox = bbox
-    ink_margins = {"left": x0 / w, "top": y0 / h,
-                   "right": (w - x1) / w, "bottom": (h - y1) / h}
     fg_height = (y1 - y0) / h
-    if opaque / total >= 0.98:
+    fg_source = "alpha" if opaque / total < 0.98 else "ink"
+
+    def lead_from_coverage(cov, length=None, eps=0.005):
+        """從邊界往內，數到第一個密度達 eps 的列／欄，回傳佔比。
+
+        與 numpy 路徑同一套定義，避免兩條路徑對「貼邊」判定不一致。
+        cov 是每一欄（或列）的前景密度，值域 0..1；length 預設為 cov 長度。
+        """
+        if length is None:
+            length = len(cov)
+        if length <= 0:
+            return 0.0
+        n = 0
+        for v in cov:
+            if v >= eps:
+                break
+            n += 1
+        return n / length
+
+    if fg_source == "ink":
+        # 底色用該圖自己的邊界中位數，與 numpy 路徑一致。
+        # 生成檔的紙底約 #F8F9F4，比色票的 #E6E1D6 亮約 42 個 RGB 單位，
+        # 用常數會把大片淡墨誤判成前景。
+        border = []
+        for xx in range(w):
+            border.append(rgb.getpixel((xx, 0)))
+            border.append(rgb.getpixel((xx, h - 1)))
+        for yy in range(h):
+            border.append(rgb.getpixel((0, yy)))
+            border.append(rgb.getpixel((w - 1, yy)))
+        border.sort()
+        local_paper = border[len(border) // 2]
+
         scan = rgb.copy()
         scan.thumbnail((320, 320), Image.Resampling.BILINEAR)
         sw, sh = scan.size
         sp = scan.load()
         ix0, iy0, ix1, iy1 = sw, sh, -1, -1
         rowcount = [0] * sh
+        colcount = [0] * sw
         for yy in range(sh):
             for xx in range(sw):
                 p = sp[xx, yy]
-                d = ((p[0] - PAPER[0]) ** 2 + (p[1] - PAPER[1]) ** 2
-                     + (p[2] - PAPER[2]) ** 2) ** 0.5
+                d = ((p[0] - local_paper[0]) ** 2 + (p[1] - local_paper[1]) ** 2
+                     + (p[2] - local_paper[2]) ** 2) ** 0.5
                 if d > 34.0:
                     rowcount[yy] += 1
+                    colcount[xx] += 1
                     ix0 = min(ix0, xx); ix1 = max(ix1, xx)
                     iy0 = min(iy0, yy); iy1 = max(iy1, yy)
         if ix1 >= 0:
             ink_bbox = [int(ix0 / sw * w), int(iy0 / sh * h),
                         int((ix1 + 1) / sw * w), int((iy1 + 1) / sh * h)]
-            ink_margins = {"left": ink_bbox[0] / w, "top": ink_bbox[1] / h,
-                           "right": (w - ink_bbox[2]) / w,
-                           "bottom": (h - ink_bbox[3]) / h}
+            ink_margins = {
+                "left": lead_from_coverage([c / sh for c in colcount]),
+                "right": lead_from_coverage([c / sh for c in reversed(colcount)]),
+                "top": lead_from_coverage([c / sw for c in rowcount]),
+                "bottom": lead_from_coverage([c / sw for c in reversed(rowcount)]),
+            }
             peak = max(rowcount)
             band = [i for i, c in enumerate(rowcount) if peak and c > peak * 0.35]
             if band:
                 fg_height = (band[-1] - band[0] + 1) / sh
+    else:
+        # 有真 alpha：用 alpha 的列／欄密度算留白，與 numpy 路徑一致
+        al = a.load()
+        rowcount = [0] * h
+        colcount = [0] * w
+        for yy in range(h):
+            row = 0
+            for xx in range(w):
+                if al[xx, yy] > 8:
+                    row += 1
+                    colcount[xx] += 1
+            rowcount[yy] = row
+        ink_margins = {
+            "left": lead_from_coverage([c / h for c in colcount]),
+            "right": lead_from_coverage([c / h for c in reversed(colcount)]),
+            "top": lead_from_coverage([c / w for c in rowcount]),
+            "bottom": lead_from_coverage([c / w for c in reversed(rowcount)]),
+        }
 
     return {
         "width": w, "height": h,
@@ -449,7 +502,7 @@ def stats_pure_pil(rgba: Image.Image) -> dict:
         "ink_bbox": ink_bbox,
         "ink_margins": ink_margins,
         "fg_height_ratio": fg_height,
-        "fg_source": "alpha" if opaque / total < 0.98 else "ink",
+        "fg_source": fg_source,
         "hole_ratio": 0.0, "hole_px": 0,
         "halo_ratio": halo / n, "halo_px": halo,
         "mean_rgb": mean, "warmth": mean[0] - mean[2],

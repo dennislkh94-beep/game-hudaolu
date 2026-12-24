@@ -228,8 +228,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Pillow
-        run: python -m pip install --quiet --disable-pip-version-check pillow
+      - name: Install Pillow and numpy
+        # numpy 不是硬需求：沒有它時檢查器會退回純 PIL 路徑。但那條路徑會把
+        # 圖縮到 320px 再算留白，對貼邊的邊界案例（例如 1.2% vs 2.0% 門檻）
+        # 可能給出不同判定。CI 裝 numpy 讓雲端與本機結果一致。
+        run: python -m pip install --quiet --disable-pip-version-check pillow numpy
 
       - name: Run art asset checker
         run: |
