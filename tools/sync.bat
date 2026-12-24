@@ -1,110 +1,110 @@
 @echo off
-chcp 65001 >nul
-setlocal enabledelayedexpansion
+rem ============================================================
+rem  game-hudaolu - sync to latest, then run tests
+rem
+rem  IMPORTANT: This file is intentionally pure ASCII.
+rem  cmd.exe parses .bat files in the system ANSI codepage. Any
+rem  non-ASCII byte outside a quoted echo can be read as a command.
+rem  See docs\SETUP.md for the Chinese explanation.
+rem ============================================================
 
-rem ============================================================
-rem  game-hudaolu · 一鍵同步 + 測試
-rem  雙擊即可：先拉最新版，再自動跑測試。
-rem ============================================================
+setlocal enabledelayedexpansion
 
 cd /d "%~dp0.."
 set "REPO_ROOT=%CD%"
 
 echo ==============================================
-echo  game-hudaolu · 同步最新版並測試
+echo  game-hudaolu - sync and test
 echo ==============================================
 echo.
 
-rem ---- 1. 檢查是否為 git repo ----
+rem ---------- 1. is this a git repo? ----------
 if not exist "%REPO_ROOT%\.git\" (
-    echo [X] 這個資料夾不是 git 倉庫。
+    echo [X] This folder is not a git repository.
     echo.
-    echo     如果你是用 ZIP 下載的，請改用：
+    echo     If you downloaded a ZIP, clone instead:
     echo       git clone https://github.com/dennislkh94-beep/game-hudaolu.git
     echo.
-    echo     或者直接雙擊 tools\run-tests.bat 只跑測試。
+    echo     Or just run tests without syncing:
+    echo       tools\run-tests.bat
     echo.
     pause
-    endlocal
-    exit /b 2
+    endlocal & exit /b 2
 )
 
-rem ---- 2. 檢查 git 是否可用 ----
+rem ---------- 2. is git available? ----------
 where git >nul 2>&1
 if errorlevel 1 (
-    echo [X] 找不到 git。
+    echo [X] git not found.
     echo.
-    echo     請先安裝 Git for Windows：https://git-scm.com/download/win
-    echo     或改用 GitHub Desktop。
+    echo     Install Git for Windows: https://git-scm.com/download/win
+    echo     or use GitHub Desktop.
     echo.
     pause
-    endlocal
-    exit /b 2
+    endlocal & exit /b 2
 )
 
-rem ---- 3. 檢查有無未提交的改動 ----
+rem ---------- 3. uncommitted changes? do not clobber ----------
 set "DIRTY="
-for /f "delims=" %%S in ('git status --porcelain 2^>nul') do (
-    set "DIRTY=1"
-)
+for /f "delims=" %%S in ('git status --porcelain 2^>nul') do set "DIRTY=1"
 
 if defined DIRTY (
-    echo [!] 你有尚未提交的本機改動，為了不覆蓋你的工作，這次不自動更新。
+    echo [!] You have uncommitted local changes. Not syncing, so your
+    echo     work is not overwritten.
     echo.
-    echo     目前改動：
+    echo     Current changes:
     git status --short
     echo.
-    echo     你可以選擇：
-    echo       1. 想保留改動  → 先提交：git add -A ^&^& git commit -m "我的修改"
-    echo       2. 想丟棄改動  → git checkout -- .
-    echo       3. 只想跑測試  → 直接雙擊 tools\run-tests.bat
+    echo     Options:
+    echo       1. keep them   -^> git add -A ^&^& git commit -m "my work"
+    echo       2. discard     -^> git checkout -- .
+    echo       3. just test   -^> tools\run-tests.bat
     echo.
     pause
-    endlocal
-    exit /b 1
+    endlocal & exit /b 1
 )
 
-rem ---- 4. 記下更新前的版本 ----
+rem ---------- 4. remember current revision ----------
 for /f "delims=" %%H in ('git rev-parse --short HEAD 2^>nul') do set "BEFORE=%%H"
 
-rem ---- 5. git pull（只接受快進，避免產生合併提交）----
-echo [1/2] 拉取最新版 ...
+rem ---------- 5. pull (fast-forward only) ----------
+echo [1/2] Pulling latest ...
 echo.
 git pull --ff-only
 set "PULL_RC=%errorlevel%"
 echo.
 
 if not "%PULL_RC%"=="0" (
-    echo [X] 更新失敗。常見原因與解法：
+    echo [X] Update failed. Common causes:
     echo.
-    echo     A. 本機分支與遠端分岔（需要合併）
-    echo        → 進階用法，建議改用 GitHub Desktop 處理
+    echo     A. Local branch diverged from remote (needs a merge)
+    echo        -^> use GitHub Desktop, or ask for help
     echo.
-    echo     B. 沒有網路
-    echo        → 檢查連線後再試
+    echo     B. No network
+    echo        -^> check your connection and retry
     echo.
-    echo     C. 沒有權限（private repo 且未登入）
-    echo        → 執行：git config --global credential.helper manager
-    echo          再重試一次，會彈出瀏覽器登入
+    echo     C. No permission (private repo, not signed in)
+    echo        -^> run: git config --global credential.helper manager
+    echo           then retry; a browser login window appears
     echo.
-    echo     你仍可直接雙擊 tools\run-tests.bat 跑現有版本。
+    echo     You can still run the current version:
+    echo       tools\run-tests.bat
     echo.
     pause
-    endlocal
-    exit /b 1
+    endlocal & exit /b 1
 )
 
 for /f "delims=" %%H in ('git rev-parse --short HEAD 2^>nul') do set "AFTER=%%H"
 
 if "%BEFORE%"=="%AFTER%" (
-    echo     已是最新版（%AFTER%），沒有新內容。
+    echo       already up to date (%AFTER%)
 ) else (
-    echo     已更新：%BEFORE% → %AFTER%
+    echo       updated: %BEFORE% -^> %AFTER%
 )
 echo.
 
-rem ---- 6. 接著跑測試 ----
-echo [2/2] 開始跑測試 ...
+rem ---------- 6. run tests ----------
+echo [2/2] Running tests ...
 echo.
 endlocal
 call "%~dp0run-tests.bat"

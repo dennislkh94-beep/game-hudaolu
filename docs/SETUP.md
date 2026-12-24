@@ -101,26 +101,72 @@ python tools/analyze_playtest.py tools/sample_playtest_events.jsonl
 
 **最簡單的用法：雙擊 `tools\run-tests.bat`。**
 
-它會自動做完這些事：
+### 它會做四件事
 
-1. 找出你電腦上的 Godot 4.7.2（依序試 PATH、WinGet 預設路徑、`%LOCALAPPDATA%\Programs\Godot`）
-2. 掃描 `game/scripts/headless_*_test.gd`，**日後新增測試會自動納入**，不必改腳本
-3. 逐套執行，印出測試名、起訖時間、PASS／FAIL
-4. 最後印總表：「N 套全過」或「M 套失敗＋失敗清單」
-5. 全部輸出同時寫入 `tools\last-test-log.txt`（每次覆寫）
-6. 視窗停在最後，按任意鍵才關（不會一閃而過）
+1. **找 Godot**：依序試 PATH 的 `godot`／`godot4`、WinGet 預設路徑、`%LOCALAPPDATA%\Programs\Godot`
+2. **建立專案快取**（第一次較慢，約 1 分鐘）：
+   - 這步**不能省**。全新 clone 沒有 `.godot/` 資料夾，Godot 的 class 快取不存在，`Combatant`／`SkillData` 等 `class_name` 全部解析失敗，每套測試一啟動就掛。
+   - 腳本會自動跑 `--headless --import` 建好快取。
+3. **掃描並執行**：用 `dir /b` 抓 `game/scripts/headless_*_test.gd`，**新增測試會自動納入**
+4. **印總表**：`ALL PASSED: 5 of 5 suites` 或失敗清單
+
+### 輸出
+
+- 螢幕：每套的測試名、PASS／FAIL、起訖時間
+- **失敗時會把該套的完整 stdout／stderr 直接印在畫面上**，不只看 exit code
+- 全部寫入 `tools\last-test-log.txt`（每次覆寫）
+
+### 診斷模式
+
+若某套失敗但看不出原因：
+
+```bat
+tools\run-tests.bat --verbose
+```
+
+會額外印出**完整的 Godot 命令列**與原始輸出，方便一眼看出是路徑錯、參數錯，還是真的斷言失敗。
+
+### 跨進程測試要手動跑
+
+`game/scripts/xproc_save_test.gd` 是**跨進程存檔測試**，需要兩個階段（先寫檔、再讀檔），**不會被自動掃描納入**（檔名故意不用 `headless_` 前綴）。
+
+要跑它：
+
+```powershell
+cd game
+
+# 階段 1：寫檔
+& $GodotConsole --headless --path . --script res://scripts/xproc_save_test.gd -- phase=write
+
+# 階段 2：讀檔（新進程）
+& $GodotConsole --headless --path . --script res://scripts/xproc_save_test.gd -- phase=read
+```
+
+兩個階段都看到 `ALL_TESTS_PASSED` 才算通過。
 
 ### 若想同時更新到最新版
 
-雙擊 **`tools\sync.bat`**：先 `git pull` 拉最新版，再自動接著跑測試。
+雙擊 **`tools\sync.bat`**：先 `git pull --ff-only` 拉最新版，再自動接著跑測試。
 
 它會保護你的工作：
-- 有未提交的改動 → **不會**硬拉，會列出改動並告訴你怎麼處理
-- pull 有衝突或網路問題 → 印出中文說明與解法，不會弄壞你的檔案
+- 有未提交的改動 → **不會**硬拉，會列出改動並教你怎麼處理
+- pull 有衝突或網路問題 → 印出說明與解法，不會弄壞你的檔案
+
+### 為甚麼批次檔裡全是英文
+
+`.bat` 檔案由 cmd.exe 用**系統 ANSI 碼頁**（中文 Windows 是 GBK）解析，不是 UTF-8。`chcp 65001` 只影響之後的**輸出**，不影響檔案本身的解析。
+
+所以：只要 `.bat` 裡有任何中文出現在 `echo` 之外的地方（`rem`、變數賦值、`for` 參數），就會被當成指令執行，出現類似：
+
+```
+'��時寫入' is not recognized as an internal or external command
+```
+
+**解法：`.bat` 全檔只用 ASCII。** 中文說明留在本文件，測試結果由 Godot 自己輸出（Godot 支援 UTF-8，中文正常）。
 
 ### 找不到 Godot 怎麼辦
 
-腳本會印出中文提示。最簡單的解法是開 PowerShell 貼上：
+腳本會印出英文提示。最簡單的解法是開 PowerShell 貼上：
 
 ```powershell
 winget install GodotEngine.GodotEngine
@@ -132,8 +178,9 @@ winget install GodotEngine.GodotEngine
 
 ```powershell
 cd game
+& $GodotConsole --headless --path . --import      # 第一次必做
 & $GodotConsole --headless --path . --script res://scripts/headless_combat_test.gd
 ```
 
-看到 `ALL_TESTS_PASSED` 即通過。完整清單見 `game/scripts/headless_*_test.gd`。
+看到 `ALL_TESTS_PASSED` 即通過。
 

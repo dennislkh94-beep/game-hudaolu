@@ -1,49 +1,90 @@
 @echo off
-chcp 65001 >nul
+rem ============================================================
+rem  game-hudaolu - one-click headless test runner
+rem
+rem  IMPORTANT: This file is intentionally pure ASCII.
+rem  cmd.exe parses .bat files in the system ANSI codepage (GBK on
+rem  Chinese Windows). Any non-ASCII byte outside of a quoted echo
+rem  can be misread as a command. Chinese messages live in
+rem  docs\SETUP.md and in the log file written by Godot itself.
+rem
+rem  Usage:  double-click, or:
+rem    tools\run-tests.bat            normal
+rem    tools\run-tests.bat --verbose  also print the full Godot
+rem                                   command line and raw output
+rem ============================================================
+
 setlocal enabledelayedexpansion
 
-rem ============================================================
-rem  game-hudaolu · 一鍵跑完 headless 測試
-rem  用法：雙擊本檔即可，不必打任何指令。
-rem  輸出同時寫入 tools\last-test-log.txt
-rem ============================================================
+set "VERBOSE=0"
+if /i "%~1"=="--verbose" set "VERBOSE=1"
 
 cd /d "%~dp0.."
 set "REPO_ROOT=%CD%"
 set "GAME_DIR=%REPO_ROOT%\game"
 set "LOG=%~dp0last-test-log.txt"
 
-> "%LOG%" echo === game-hudaolu 測試紀錄 ===
->> "%LOG%" echo 時間：%DATE% %TIME%
->> "%LOG%" echo 專案：%GAME_DIR%
+> "%LOG%" echo === game-hudaolu test log ===
+>> "%LOG%" echo date: %DATE% %TIME%
+>> "%LOG%" echo repo: %REPO_ROOT%
+>> "%LOG%" echo game: %GAME_DIR%
 >> "%LOG%" echo.
 
 echo ==============================================
-echo  game-hudaolu · 一鍵測試
+echo  game-hudaolu - headless tests
 echo ==============================================
 echo.
 
-rem ---------- 1. 找 Godot ----------
-echo [1/3] 尋找 Godot 4.7.2 ...
+rem ---------- sanity: repo layout ----------
+if not exist "%GAME_DIR%\project.godot" (
+    echo [X] Cannot find game\project.godot under:
+    echo     %REPO_ROOT%
+    echo.
+    echo     Run this script from inside the repo, or clone again:
+    echo       git clone https://github.com/dennislkh94-beep/game-hudaolu.git
+    echo.
+    set "EXITCODE=2"
+    goto :bye
+)
+
+rem ---------- 1. locate Godot ----------
+echo [1/4] Looking for Godot 4.x ...
 set "GODOT="
 
-rem 1a. PATH 裡的 godot / godot4
 for %%G in (godot.exe godot4.exe) do call :probe_path %%G
-
-rem 1b. WinGet 預設路徑
 if not defined GODOT call :probe_winget
-
-rem 1c. %LOCALAPPDATA%\Programs\Godot\
 if not defined GODOT call :probe_localappdata
-
 if not defined GODOT goto :no_godot
 
-echo       找到：!GODOT!
->> "%LOG%" echo Godot: !GODOT!
+echo       found: %GODOT%
+>> "%LOG%" echo godot: %GODOT%
 echo.
 
-rem ---------- 2. 掃描測試檔 ----------
-echo [2/3] 掃描測試 ...
+rem ---------- 2. import (REQUIRED on a fresh clone) ----------
+rem  Without .godot\ the global class cache is missing, so every
+rem  class_name (Combatant, SkillData, ...) fails to resolve and
+rem  each test dies at parse time. --import builds that cache.
+echo [2/4] Preparing project cache (first run may take a minute) ...
+>> "%LOG%" echo.
+>> "%LOG%" echo --- import ---
+pushd "%GAME_DIR%"
+"%GODOT%" --headless --path . --import >> "%LOG%" 2>&1
+set "IMPORT_RC=!errorlevel!"
+popd
+
+if not "%IMPORT_RC%"=="0" (
+    echo.
+    echo [!] Import reported exit code %IMPORT_RC%.
+    echo     Continuing anyway - some Godot builds return non-zero
+    echo     on import warnings. If tests fail below, check the log:
+    echo       %LOG%
+) else (
+    echo       cache ready
+)
+echo.
+
+rem ---------- 3. scan tests ----------
+echo [3/4] Scanning tests ...
 set "TEST_COUNT=0"
 set "TEST_LIST="
 
@@ -51,13 +92,17 @@ for /f "delims=" %%T in ('dir /b /o:n "%GAME_DIR%\scripts\headless_*_test.gd" 2^
 
 if "%TEST_COUNT%"=="0" goto :no_tests
 
-echo       找到 %TEST_COUNT% 套測試：
->> "%LOG%" echo 測試套數：%TEST_COUNT%
+echo       found %TEST_COUNT% suites:
+>> "%LOG%" echo.
+>> "%LOG%" echo suites: %TEST_COUNT%
 for %%T in (%TEST_LIST%) do call :echo_only "        - %%T"
 echo.
+echo       note: cross-process test is NOT auto-run (needs two phases).
+echo             run it manually - see docs\SETUP.md
+echo.
 
-rem ---------- 3. 逐套執行 ----------
-echo [3/3] 開始執行 ...
+rem ---------- 4. run ----------
+echo [4/4] Running ...
 echo.
 
 set "PASS_COUNT=0"
@@ -66,41 +111,41 @@ set "FAILED_NAMES="
 
 for %%T in (%TEST_LIST%) do call :run_one %%T
 
-rem ---------- 總表 ----------
+rem ---------- summary ----------
 echo.
 echo ==============================================
 >> "%LOG%" echo.
 >> "%LOG%" echo ==============================================
 if "%FAIL_COUNT%"=="0" goto :summary_ok
 
-echo   %FAIL_COUNT% 套失敗（共 %TEST_COUNT% 套）
-echo   失敗清單：%FAILED_NAMES%
->> "%LOG%" echo %FAIL_COUNT% 套失敗（共 %TEST_COUNT% 套）
->> "%LOG%" echo 失敗清單：%FAILED_NAMES%
+echo   FAILED: %FAIL_COUNT% of %TEST_COUNT% suites
+echo   failed: %FAILED_NAMES%
+>> "%LOG%" echo FAILED: %FAIL_COUNT% of %TEST_COUNT% suites
+>> "%LOG%" echo failed: %FAILED_NAMES%
 echo ==============================================
 echo.
-echo   完整紀錄：%LOG%
+echo   full log: %LOG%
+echo   re-run with  tools\run-tests.bat --verbose  for raw output
 echo.
 >> "%LOG%" echo ==============================================
 goto :exit_fail
 
 :summary_ok
-echo   全部通過：%PASS_COUNT% 套全過
->> "%LOG%" echo 全部通過：%PASS_COUNT% 套全過
+echo   ALL PASSED: %PASS_COUNT% of %TEST_COUNT% suites
+>> "%LOG%" echo ALL PASSED: %PASS_COUNT% of %TEST_COUNT% suites
 echo ==============================================
 echo.
-echo   完整紀錄：%LOG%
+echo   full log: %LOG%
 echo.
 >> "%LOG%" echo ==============================================
 goto :exit_ok
 
 
 rem ============================================================
-rem  子程序
+rem  subroutines
 rem ============================================================
 
 :probe_path
-rem %1 = 執行檔名；找到就設 GODOT
 where %~1 >nul 2>&1
 if errorlevel 1 exit /b 0
 for /f "delims=" %%P in ('where %~1 2^>nul') do if not defined GODOT set "GODOT=%%P"
@@ -129,68 +174,86 @@ exit /b 0
 
 :run_one
 set "TEST_NAME=%~n1"
+set "OUT=%~dp0_last_run.txt"
 set "T0=%TIME%"
+
 echo ----------------------------------------------
-echo   執行：%TEST_NAME%
+echo   running: %TEST_NAME%
 >> "%LOG%" echo.
 >> "%LOG%" echo ----------------------------------------------
->> "%LOG%" echo 執行：%TEST_NAME%
+>> "%LOG%" echo running: %TEST_NAME%
 
+rem  --path . is relative to GAME_DIR (we pushd there).
+rem  --script takes a res:// path, forward slashes.
 pushd "%GAME_DIR%"
-"!GODOT!" --headless --path . --script "res://scripts/%~1" >> "%LOG%" 2>&1
+"%GODOT%" --headless --path . --script "res://scripts/%~1" > "%OUT%" 2>&1
 set "RC=!errorlevel!"
 popd
 
 set "T1=%TIME%"
 
+rem  append this suite's raw output to the main log
+type "%OUT%" >> "%LOG%"
+
+if "%VERBOSE%"=="1" (
+    echo   cmd: "%GODOT%" --headless --path . --script "res://scripts/%~1"
+    echo   --- raw output ---
+    type "%OUT%"
+    echo   --- end raw output ---
+)
+
 if "%RC%"=="0" goto :run_one_pass
+
 set /a FAIL_COUNT+=1
 set "FAILED_NAMES=%FAILED_NAMES% %TEST_NAME%"
-echo   結果：FAIL（exit %RC%）
->> "%LOG%" echo 結果：FAIL（exit %RC%）
-goto :run_one_time
+echo   result: FAIL  exit=%RC%  time=%T0% -^> %T1%
+>> "%LOG%" echo result: FAIL exit=%RC%
+echo   --- output (also in log) ---
+type "%OUT%"
+echo   --- end output ---
+goto :run_one_cleanup
 
 :run_one_pass
 set /a PASS_COUNT+=1
-echo   結果：PASS
->> "%LOG%" echo 結果：PASS
+echo   result: PASS  time=%T0% -^> %T1%
+>> "%LOG%" echo result: PASS
 
-:run_one_time
-echo   起訖：%T0% → %T1%
->> "%LOG%" echo 起訖：%T0% → %T1%
+:run_one_cleanup
+del "%OUT%" >nul 2>&1
 exit /b 0
 
 
 rem ============================================================
-rem  離開點
+rem  exits
 rem ============================================================
 
 :no_godot
 echo.
-echo [X] 找不到 Godot 4.7.2（console 版）。
+echo [X] Godot 4.x console build not found.
 echo.
-echo     請用以下任一方式安裝後再試：
+echo     Install it with one of these, then double-click again:
 echo.
-echo      方法一（推薦）— 開啟 PowerShell 貼上：
-echo         winget install GodotEngine.GodotEngine
+echo       A. PowerShell:
+echo            winget install GodotEngine.GodotEngine
 echo.
-echo      方法二 — 到 https://godotengine.org/download
-echo              下載 Godot 4.7.2 Windows 版，解壓後把資料夾加入 PATH。
+echo       B. Download from https://godotengine.org/download
+echo          and add the folder to your PATH.
 echo.
-echo     裝好後重新雙擊本檔即可。
+echo     Looking for: godot.exe / godot4.exe on PATH, or the WinGet
+echo     install path, or ^%LOCALAPPDATA^%\Programs\Godot
 echo.
->> "%LOG%" echo [X] 找不到 Godot
-set "EXITCODE=2"
+>> "%LOG%" echo [X] Godot not found
+set "EXITCODE=3"
 goto :bye
 
 :no_tests
 echo.
-echo [X] 找不到任何測試檔（scripts\headless_*_test.gd）。
+echo [X] No test files found: game\scripts\headless_*_test.gd
 echo.
-echo     請確認資料夾結構正確，或先更新到最新版。
+echo     Check the folder layout, or update with:  git pull
 echo.
->> "%LOG%" echo [X] 找不到測試檔
-set "EXITCODE=3"
+>> "%LOG%" echo [X] no tests found
+set "EXITCODE=4"
 goto :bye
 
 :exit_fail
@@ -202,6 +265,6 @@ set "EXITCODE=0"
 goto :bye
 
 :bye
-echo 按任意鍵關閉視窗 ...
+echo Press any key to close ...
 pause >nul
 endlocal & exit /b %EXITCODE%
