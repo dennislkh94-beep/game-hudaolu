@@ -598,7 +598,7 @@ func _make_unit_cell(unit_script: Script) -> Panel:
 
 	var hp_host := Control.new()
 	hp_host.name = "HpBarHost"
-	hp_host.custom_minimum_size = Vector2(0, 12)
+	hp_host.custom_minimum_size = Vector2(0, 16)
 	hp_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hp_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hp_host.clip_contents = true
@@ -1226,7 +1226,7 @@ func _refresh_actor_panel() -> void:
 		actor_info.append_text("[color=%s]等待下一位…[/color]" % InkUI.LOG_MUTED)
 		return
 	var name_col: String = "#2F6A72" if actor.is_ally() else InkUI.LOG_ENEMY
-	var name_size: int = 20 if actor.display_name == "青煙" else 16
+	var name_size: int = InkUI.FS_HEADING if actor.display_name == "青煙" else InkUI.FS_BODY
 	var dao: String = (" · %s" % actor.dao_path) if actor.dao_path != "" else ""
 	actor_info.append_text("[font_size=%d][color=%s]%s[/color][/font_size][color=%s]%s[/color]\n" % [
 		name_size, name_col, actor.display_name, InkUI.LOG_SECONDARY, dao,

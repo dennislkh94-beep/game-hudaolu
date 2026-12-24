@@ -221,7 +221,7 @@ theme_override_constants/v_separation = 4
 columns = 5
 
 [node name="InspectPanel" type="PanelContainer" parent="Margin/VBox/Bottom"]
-custom_minimum_size = Vector2(248, 0)
+custom_minimum_size = Vector2(272, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 3
